@@ -1,4 +1,9 @@
 # AyoMONITOR - System Hardware Monitor
+## Download
+
+⬇ Download the latest Linux AppImage from:
+
+https://github.com/Klucznik26/AyoMONITOR/releases
 
 AyoMONITOR is a lightweight and intuitive application for monitoring key hardware components of a Linux operating system, written in Python using the PySide6 (Qt for Python) library. The application provides real-time information about the processor, RAM, disk, graphics card, and basic system data, presenting them in a clear and aesthetically pleasing way.
 
