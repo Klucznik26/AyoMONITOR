@@ -1,5 +1,5 @@
 {
-  "app_title": "AyoMONITOR - Monitor Podzespołów",
+  "app_title": "AyoMONITOR - Monitor Podzespołów v 1.1.0",
   "sys_info": "System",
   "distro": "Distro",
   "kernel": "Kernel",
@@ -63,5 +63,23 @@
   "lang_ca": "kataloński",
   "lang_hr": "chorwacki",
   "lang_sq": "albański",
-  "lang_mt": "maltański"
+  "lang_mt": "maltański",
+  "select_theme_title": "Wybierz motyw",
+  "select_language_title": "Wybierz język",
+  "status_pillow_missing": "Pillow nie jest zainstalowany",
+  "info_title": "O programie AyoMONITOR",
+  "app_info": "Informacje",
+  "btn_close": "Powrót",
+  "info_desc_main": "AyoMONITOR to lekki monitor systemu pokazujący CPU, pamięć, dysk, GPU oraz podstawowe informacje o systemie.",
+  "lang_mk": "macedoński",
+  "lang_bs": "bośniacki",
+  "lang_hy": "ormiański",
+  "lang_az": "azerski",
+  "lang_lb": "luksemburski",
+  "lang_ga": "irlandzki",
+  "lang_gl": "galisyjski",
+  "lang_eu": "baskijski",
+  "lang_co": "korsykański",
+  "lang_kk": "kazachski",
+  "lang_sw": "suahili"
 }

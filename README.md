@@ -1,94 +1,212 @@
-# AyoMONITOR - System Hardware Monitor
+# AyoMONITOR v 1.1.0 - Intelligent System Hardware Monitor
+
 ## Download
 
 ⬇ Download the latest Linux AppImage from:
 
 https://github.com/Klucznik26/AyoMONITOR/releases
 
-AyoMONITOR is a lightweight and intuitive application for monitoring key hardware components of a Linux operating system, written in Python using the PySide6 (Qt for Python) library. The application provides real-time information about the processor, RAM, disk, graphics card, and basic system data, presenting them in a clear and aesthetically pleasing way.
+AyoMONITOR is a fast and lightweight desktop monitor for Linux hardware and system status.
 
-## Main Features
+Built for users who want a clear local overview of CPU, memory, disk, GPU, and core system information in a modern Qt interface with multilingual support and theme-aware presentation.
 
-- **CPU Monitoring:** Displays processor name, physical and logical core count, and current load for each core using dynamic gauges.
-- **RAM and SWAP Monitoring:** Shows current RAM and SWAP usage in percentages and absolute values.
-- **Disk Monitoring:** Presents the usage of the main filesystem (/) in percentages and absolute values.
-- **GPU Monitoring:**
-  - **NVIDIA:** If an NVIDIA card is detected and `nvidia-smi` is installed, the app displays the card name, its load, and VRAM usage.
-  - **Generic:** For other graphics cards or if `nvidia-smi` is missing, the app attempts to read general GPU load from `/sys/class/drm/`.
-- **System Information:** Basic data such as Linux distribution, kernel version, system architecture, and hostname.
-- **Dynamic Status Icon:** A small icon in the "Pillow Status" section that changes color depending on the average CPU load (green: low, orange: medium, red: high).
-- **Customizable Themes:** Ability to choose from several predefined graphical themes (dark, light, creative, relax, arctic) to customize the application's appearance.
-- **Multilingual Support:** Supports multiple user interface languages, with the ability to easily add new translations.
-- **Lightweight and Efficient:** Designed for minimal system resource consumption.
+Part of the Ayo Ecosystem.
 
-## Screenshots
+## Why AyoMONITOR?
 
-![AyoMONITOR GUI](screenshots/GUI.png)
+AyoMONITOR focuses on:
 
-## Requirements
+- minimal CPU usage
+- clear system overview
+- multilingual interface
+- modern Qt design
+- theme-aware desktop experience
 
-- Python 3.x
-- Python libraries: `PySide6`, `psutil`, `Pillow`
-- System tools (optional, for full GPU functionality): `nvidia-smi` (for NVIDIA cards), `lspci` (for generic GPU detection).
+## 📸 Screenshots
 
-## Installation and Usage
+### Main Interface Themes
 
-It is recommended to use a virtual environment to avoid dependency conflicts with system packages.
+| Dark | Light | Creative | Relax | Arctic |
+|---|---|---|---|---|
+| [![Dark](screenshots/main_view_dark.png)](screenshots/main_view_dark.png) | [![Light](screenshots/main_view_light.png)](screenshots/main_view_light.png) | [![Creative](screenshots/main_view_creative.png)](screenshots/main_view_creative.png) | [![Relax](screenshots/main_view_relax.png)](screenshots/main_view_relax.png) | [![Arctic](screenshots/main_view_arctic.png)](screenshots/main_view_arctic.png) |
 
-1.  **Clone the repository (if available) or download the project files:**
-    ```bash
-    git clone https://github.com/YourUsername/AyoMONITOR.git
-    cd AyoMONITOR
-    ```
-    (If you don't use Git, just navigate to the project directory.)
+### Functional Views
 
-2.  **Create and activate a virtual environment:**
-    ```bash
-    python3 -m venv venv
-    source venv/bin/activate
-    ```
+| Language Selection | Theme Selection |
+|---|---|
+| <a href="screenshots/language_selection_menu.png"><img src="screenshots/language_selection_menu.png" alt="Language Selection" width="350"></a> | <a href="screenshots/selection_theme.png"><img src="screenshots/selection_theme.png" alt="Theme Selection" width="350"></a> |
 
-3.  **Install required Python libraries:**
-    ```bash
-    pip install -r requirements.txt
-    ```
-    (Ensure the `requirements.txt` file contains `Pillow`, `psutil`, `PySide6`.)
+## 🧩 Icons
 
-4.  **Run the application:**
-    ```bash
-    python AyoMonitor.py
-    ```
+| Ayo Ecosystem Icon | AyoMONITOR Icon |
+|---|---|
+| <a href="assets/AFOLDER.png"><img src="assets/AFOLDER.png" alt="Ayo Ecosystem Icon" width="96"></a> | <a href="assets/ayomonitor.png"><img src="assets/ayomonitor.png" alt="AyoMONITOR Icon" width="96"></a> |
+| `AFOLDER.png` - Ayo Ecosystem application icon | `ayomonitor.png` - AyoMONITOR application icon |
 
-## Configuration
+## 🚀 Key Features
 
-The application stores its settings (theme, language) in the `config.json` file. This file is automatically created in the standard user configuration directory:
+### 🖥 System Monitoring
+
+- live CPU usage preview for every logical core
+- CPU model, physical core count, and logical core count
+- RAM and SWAP usage with percent and absolute values
+- root filesystem usage with percent and absolute values
+- GPU usage support for NVIDIA and generic Linux fallback mode
+- distribution, kernel, architecture, and host information
+
+### 🎨 Theme System
+
+Available themes:
+
+- Dark
+- Light
+- Creative
+- Relax
+- Arctic
+- System
+
+Features:
+
+- runtime theme switching
+- consistent panel and dialog styling
+- narrow side panel aligned with the rest of the Ayo family
+
+### 🌍 Internationalization
+
+AyoMONITOR uses JSON-based translations stored in:
+
+`i18n/<language>.json`
+
+Features:
+
+- localized main window title
+- localized dialog titles
+- localized info window content
+- native language names in the language chooser
+
+### ⚙ Performance Approach
+
+- lightweight update cycle
+- throttled GPU and disk refresh
+- cached status icon generation
+- reduced unnecessary widget repaints
+
+## 🌐 Supported Languages
+
+AyoMONITOR currently supports 42 interface languages:
+
+| | | |
+|---|---|---|
+| 🇵🇱 Polish | 🇬🇧 English | 🇧🇬 Bulgarian |
+| 🇨🇿 Czech | 🇩🇰 Danish | 🇩🇪 German |
+| 🇪🇸 Spanish | 🇪🇪 Estonian | 🇫🇮 Finnish |
+| 🇫🇷 French | 🇭🇺 Hungarian | 🇮🇸 Icelandic |
+| 🇮🇹 Italian | 🇱🇹 Lithuanian | 🇱🇻 Latvian |
+| 🇳🇱 Dutch | 🇳🇴 Norwegian | 🇵🇹 Portuguese |
+| 🇷🇴 Romanian | 🇸🇰 Slovak | 🇸🇪 Swedish |
+| 🇺🇦 Ukrainian | 🇬🇷 Greek | 🇬🇪 Georgian |
+| 🇹🇷 Turkish | 🇷🇸 Serbian | 🇸🇮 Slovenian |
+| 🇪🇸 Catalan | 🇭🇷 Croatian | 🇦🇱 Albanian |
+| 🇲🇹 Maltese | 🇲🇰 Macedonian | 🇧🇦 Bosnian |
+| 🇦🇲 Armenian | 🇦🇿 Azerbaijani | 🇱🇺 Luxembourgish |
+| 🇮🇪 Irish | 🇰🇿 Kazakh | 🇪🇸 Galician |
+| 🇪🇸 Basque | 🇫🇷 Corsican | 🇰🇪 Swahili |
+
+## 🏗 Architecture
+
+Current project structure:
+
+- `AyoMonitor.py` - main launcher
+- `main.py` - alternate entrypoint
+- `config/` - configuration storage
+- `core/` - controller, monitoring engine, localization, view models
+- `gui/` - windows, dialogs, widgets, sections
+- `themes/` - theme definitions and theme manager
+- `i18n/` - JSON translations
+- `assets/` - branding assets and images
+- `screenshots/` - README preview images
+- `scripts/` - packaging helpers
+
+The current architecture separates UI rendering from application logic, making interface replacement easier without rewriting monitoring logic.
+
+## 🛠 Technology
+
+- Python 3.10+
+- PySide6 (Qt for Python)
+- psutil
+- Pillow
+
+Optional system tools:
+
+- `nvidia-smi` for NVIDIA GPU stats
+- `lspci` for generic GPU detection fallback
+
+## 📋 Requirements
+
+- Python 3.10+
+- `PySide6`
+- `psutil`
+- `Pillow`
+- optional: `nvidia-smi`
+- optional: `lspci`
+
+## ▶ Run
+
+```bash
+pip install -r requirements.txt
+python AyoMonitor.py
+```
+
+## 🧠 GPU Notes
+
+- NVIDIA cards can expose more complete statistics through `nvidia-smi`
+- non-NVIDIA hardware uses a Linux fallback path when available
+- visible GPU data may vary depending on drivers, kernel support, and system configuration
+
+## ⚙ Config Location
+
+AyoMONITOR stores user settings here:
 
 `~/.config/AyoMONITOR/config.json`
 
-You can edit this file manually or change the settings using the application's interface.
+## 📦 Linux Build
 
-## Adding New Themes
+The repository includes a local AppImage build pipeline.
 
-To add a new theme:
-1.  Create a new `.py` file in the main project directory (e.g., `my_theme.py`).
-2.  Define a `THEME` dictionary inside it containing colors and a name, modeling it after existing theme files (e.g., `dark.py`, `light.py`).
-3.  Add the name of your theme to the `themes` list in `settings_dialog.py` to make it available in the user interface.
+1. Create and populate the virtual environment:
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt pyinstaller
+```
+2. Download `appimagetool` into `.build-tools/`:
+```bash
+mkdir -p .build-tools
+curl -L https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage \
+  -o .build-tools/appimagetool-x86_64.AppImage
+chmod +x .build-tools/appimagetool-x86_64.AppImage
+```
+3. Build the AppImage:
+```bash
+./scripts/build_appimage.sh
+```
 
-## Adding New Languages
+Output:
 
-To add a new translation:
-1.  Create a new `.json` file in the `i18n` directory (e.g., `fr.json` for French).
-2.  Copy the key-value structure from an existing translation file (e.g., `en.json` or `pl.json`) and translate the values.
-3.  Add the language code and its name to the `languages` list in `language_dialog.py` to make it available in the user interface.
+```bash
+./AyoMONITOR-x86_64.AppImage
+```
 
-## Creating an AppImage (Distribution)
+## 🌌 Ayo Ecosystem
 
-AyoMONITOR is designed to be easily packaged into the AppImage format, which allows distributing the application as a single executable file that runs on most Linux distributions without having to install dependencies. This process typically involves using tools such as `PyInstaller` in combination with `appimagetool` or `linuxdeploy`.
+- [AyoUP](https://github.com/Klucznik26/Ayo-UP) - intelligent image upscaler
+- [AyoCONVERT](https://github.com/Klucznik26/AyoCONVERT) - intelligent image converter
+- [AyoSORT](https://github.com/Klucznik26/AyoSORT) - intelligent image categorization
+- [AyoARCHI](https://github.com/Klucznik26/AyoARCHI) - archive image viewer
 
----
+More projects:
 
-**Author:** Marek
+👉 https://klucznik26.github.io/AyoWWW/
 
-**License:** (If you have a license, add it here, e.g., MIT License)
+## 📜 License
 
----
+MIT License

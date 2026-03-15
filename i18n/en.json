@@ -1,5 +1,5 @@
 {
-  "app_title": "AyoMONITOR - System Monitor",
+  "app_title": "AyoMONITOR - System Monitor v 1.1.0",
   "sys_info": "System",
   "distro": "Distro",
   "kernel": "Kernel",
@@ -63,5 +63,23 @@
   "lang_ca": "Catalan",
   "lang_hr": "Croatian",
   "lang_sq": "Albanian",
-  "lang_mt": "Maltese"
+  "lang_mt": "Maltese",
+  "select_theme_title": "Select Theme",
+  "select_language_title": "Select Language",
+  "status_pillow_missing": "Pillow not installed",
+  "info_title": "About AyoMONITOR",
+  "app_info": "Information",
+  "btn_close": "Back",
+  "info_desc_main": "AyoMONITOR is a lightweight desktop monitor for CPU, memory, disk, GPU and core system information.",
+  "lang_mk": "Macedonian",
+  "lang_bs": "Bosnian",
+  "lang_hy": "Armenian",
+  "lang_az": "Azerbaijani",
+  "lang_lb": "Luxembourgish",
+  "lang_ga": "Irish",
+  "lang_gl": "Galician",
+  "lang_eu": "Basque",
+  "lang_co": "Corsican",
+  "lang_kk": "Kazakh",
+  "lang_sw": "Swahili"
 }
