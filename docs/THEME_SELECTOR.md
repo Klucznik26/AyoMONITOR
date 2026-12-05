@@ -1,17 +1,17 @@
-# Theme selector
+# Ayo shared themes
 
-The theme picker uses the same glass cabochon and client-side title bar
-as AyoUP and the AyoMONITOR language selector. Six existing themes are
-arranged in two rows of three. Original AyoUP SVG symbols are reused;
-dark and creative backgrounds reflect AyoMONITOR's green and orange palettes.
+AyoUP is the reference palette source, pinned to baa9b466e2d1d6a5b2e89220adef6de4c76a3db7.
+AyoMONITOR copies all seven palette dictionaries and derives the few
+monitor-specific compatibility tokens. The glass cabochon artwork and
+4+3 arrangement match AyoUP. Theme codes: dark, light, creative, relax,
+arctic, system, emerald. System uses the desktop palette. Monitor
+temperature/load semantics, clock, titanium sidebar and signature
+remain independent of the selected application palette.
 
-Hover previews the selected palette inside the dialog only. Leaving
-restores the tentative choice. Clicking selects a theme; Apply emits
-the existing signal and updates the main window via its normal controller.
-Closing or Escape does not modify the configuration. The silver orbit
-also covers the cabochons and Apply button, only during hover.
+Existing pre-schema-2 dark selections migrate to emerald once; a later
+explicit dark selection is retained. New configurations default to emerald.
+Other existing theme IDs remain unchanged, but their palettes become
+the common AyoUP palettes. Migration preserves unrelated configuration.
+No other Ayo repository is modified by this change.
 
-No theme definitions, default theme, or persistent configuration format
-have changed. Rendering uses the shared QWidget/QPainter/QSvgRenderer
-component, not an additional Qt Quick scene. Run the unittest suite and
-verify visual appearance and input handling on the target desktop.
+Run the unittest suite and verify the seven themes on a real desktop.

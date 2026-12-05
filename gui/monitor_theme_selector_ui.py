@@ -12,13 +12,13 @@ from gui.monitor_silver_orbit_ui import install_silver_orbit
 # Original theme identities, now drawn as circular glass inserts instead of
 # hexagonal PNG badges. The backdrop hints at the actual theme palette.
 _ART = {
-    'dark': ('#0F1412', '#286B50', '#E6FFF6',
+    'dark': ('#101319', '#42546D', '#DCEAFF',
              '<path d="M37 18a17 17 0 1 0 15 26A16 16 0 0 1 37 18Z" fill="currentColor" stroke="none"/>'
              '<path d="M53 17v8m-4-4h8M23 17v5m-2.5-2.5h5"/>'),
     'light': ('#896337', '#D4AD78', '#FFF8E9',
               '<circle cx="36" cy="36" r="11" fill="currentColor" stroke="none"/>'
               '<path d="M36 13v8m0 30v8M13 36h8m30 0h8M20 20l6 6m20 20 6 6M52 20l-6 6M26 46l-6 6"/>'),
-    'creative': ('#2A1418', '#B66B41', '#FFF3E8',
+    'creative': ('#211522', '#A95880', '#FFD1AF',
                  '<path d="M36 19c-17 0-22 20-9 29 10 7 25 0 25-11 0-9-9-14-16-9-5 4-2 11 4 11" stroke-width="4"/>'
                  '<circle cx="53" cy="20" r="2" fill="currentColor" stroke="none"/>'),
     'relax': ('#34483A', '#9DBA92', '#ECF5DD',
@@ -28,7 +28,8 @@ _ART = {
     'system': ('#303840', '#7C8996', '#F0F3F7',
                '<path d="M31 17h10l2 7 6 3 6-2 5 9-5 5v4l5 5-5 9-7-2-5 2-2 7H31l-2-7-5-2-7 2-5-9 5-5v-4l-5-5 5-9 6 2 6-3z" transform="translate(5 4) scale(.86)"/>'
                '<circle cx="36" cy="36" r="8"/>'),
-
+    'emerald': ('#0B1211', '#269B7C', '#B2FFE3',
+                '<path d="M26 16h20l12 14-22 27-22-27zM14 30h44M26 16l-6 14 16 27 16-27-6-14M36 16l-10 14 10 27 10-27z"/>'),
 }
 
 
@@ -94,8 +95,8 @@ class ThemeSelectorUI(QDialog):
         self.info_label.setMinimumHeight(44)
         body.addWidget(self.info_label)
         self.options = {}
-        # Six existing AyoMONITOR themes in two balanced rows.
-        for codes in (('dark', 'light', 'creative'), ('relax', 'arctic', 'system')):
+        # Same seven options and layout as AyoUP.
+        for codes in (('dark', 'light', 'creative', 'relax'), ('arctic', 'system', 'emerald')):
             row = QHBoxLayout()
             row.setSpacing(10)
             row.addStretch()
@@ -150,11 +151,11 @@ class ThemeSelectorUI(QDialog):
             "border-radius: 9px; padding: 6px 12px;"
         )
         self.btn_confirm.setStyleSheet(
-            f"QPushButton {{ background: {theme['button_bg']}; color: {theme['selection_text'] if code == 'creative' else theme['text']};"
+            f"QPushButton {{ background: {theme['button_bg']}; color: {theme['button_text']};"
             f" border: 1px solid {theme['border']}; border-radius: 8px; padding: 8px 18px; }}"
-            f"QPushButton:hover {{ background: {theme['button_hover']}; color: {theme['selection_text'] if code == 'creative' else theme['text']};"
+            f"QPushButton:hover {{ background: {theme['button_hover']}; color: {theme['button_hover_text']};"
             f" border: 1px solid {theme['accent']}; }}"
-            f"QPushButton:pressed {{ background: {theme['button_pressed']}; color: {theme['selection_text']}; }}"
+            f"QPushButton:pressed {{ background: {theme['button_pressed']}; color: {theme['button_pressed_text']}; }}"
         )
 
     def on_hover(self, _symbol, _name, code):

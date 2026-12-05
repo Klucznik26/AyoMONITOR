@@ -1,6 +1,7 @@
 from themes.arctic import THEME as ARCTIC_THEME
 from themes.creative import THEME as CREATIVE_THEME
 from themes.dark import THEME as DARK_THEME
+from themes.emerald import THEME as EMERALD_THEME
 from themes.light import THEME as LIGHT_THEME
 from themes.relax import THEME as RELAX_THEME
 from themes.system import THEME as SYSTEM_THEME
@@ -13,6 +14,7 @@ _THEME_MAP = {
     'relax': RELAX_THEME,
     'arctic': ARCTIC_THEME,
     'system': SYSTEM_THEME,
+    'emerald': EMERALD_THEME,
 }
 
 
@@ -23,15 +25,10 @@ class ThemeSelectorLogic:
 
     @staticmethod
     def get_theme(theme_name: str | None = None) -> dict:
-        return _THEME_MAP.get(theme_name or 'dark', DARK_THEME)
+        return _THEME_MAP.get(theme_name or 'emerald', SYSTEM_THEME)
 
     @staticmethod
     def _panel_background(theme: dict) -> str:
-        if theme['name'] == 'creative':
-            return (
-                'qlineargradient(x1:0, y1:0, x2:0, y2:1, '
-                'stop:0 #2A1418, stop:1 #4A2A30)'
-            )
         return theme['bg_panel']
 
     @staticmethod
@@ -96,7 +93,7 @@ class ThemeSelectorLogic:
         }}
         QPushButton {{
             background-color: {theme['button_bg']};
-            color: {theme['text']};
+            color: {theme['button_text']};
             border: 1px solid {theme['border']};
             border-radius: 8px;
             padding: 8px 12px;
@@ -104,11 +101,11 @@ class ThemeSelectorLogic:
         QPushButton:hover {{
             background-color: {theme['button_hover']};
             border: 1px solid {theme['accent']};
-            color: {theme['selection_text'] if theme['name'] in {'dark', 'arctic'} else theme['text']};
+            color: {theme['button_hover_text']};
         }}
         QPushButton:pressed {{
             background-color: {theme['button_pressed']};
-            color: {theme['selection_text']};
+            color: {theme['button_pressed_text']};
         }}
         QPushButton:disabled {{
             background-color: {theme['button_disabled_bg']};

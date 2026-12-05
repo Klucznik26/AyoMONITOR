@@ -109,7 +109,7 @@ class MonitorI18nTests(unittest.TestCase):
 
 class MonitorThemeTests(unittest.TestCase):
     def test_all_themes_build_stylesheet(self):
-        self.assertEqual(ThemeSelectorLogic.get_theme_codes(), ['dark', 'light', 'creative', 'relax', 'arctic', 'system'])
+        self.assertEqual(ThemeSelectorLogic.get_theme_codes(), ['dark', 'light', 'creative', 'relax', 'arctic', 'system', 'emerald'])
         for code in ThemeSelectorLogic.get_theme_codes():
             theme = ThemeSelectorLogic.get_theme(code)
             stylesheet = ThemeSelectorLogic.get_stylesheet(code)
