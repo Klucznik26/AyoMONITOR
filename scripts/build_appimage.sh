@@ -2,8 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VENV_PYTHON="${ROOT_DIR}/.venv/bin/python"
-PYINSTALLER="${ROOT_DIR}/.venv/bin/pyinstaller"
+PYTHON="${PYTHON:-/usr/bin/python3}"
 TOOLS_DIR="${ROOT_DIR}/.build-tools"
 APPDIR="${ROOT_DIR}/AppDir"
 DIST_DIR="${ROOT_DIR}/dist"
@@ -11,13 +10,13 @@ BUILD_DIR="${ROOT_DIR}/build"
 APPIMAGETOOL="${TOOLS_DIR}/appimagetool-x86_64.AppImage"
 OUTPUT_NAME="AyoMONITOR-x86_64.AppImage"
 
-if [[ ! -x "${VENV_PYTHON}" ]]; then
-    echo "Missing virtualenv interpreter: ${VENV_PYTHON}" >&2
+if ! command -v "${PYTHON}" >/dev/null 2>&1; then
+    echo "Missing Python interpreter: ${PYTHON}" >&2
     exit 1
 fi
 
-if [[ ! -x "${PYINSTALLER}" ]]; then
-    echo "Missing PyInstaller in .venv. Install it first." >&2
+if ! "${PYTHON}" -c 'import PIL, psutil, PySide6.QtQuickWidgets, PyInstaller'; then
+    echo "Install the missing modules for ${PYTHON} (Pillow, psutil, PySide6, PyInstaller)." >&2
     exit 1
 fi
 
@@ -26,21 +25,17 @@ if [[ ! -x "${APPIMAGETOOL}" ]]; then
     exit 1
 fi
 
-rm -rf "${APPDIR}" "${BUILD_DIR}" "${DIST_DIR}"
-
 # Compile the titanium shader at build time, so the AppImage does not
 # need Qt development tools on the target machine.
-QSB=""
-for candidate in "${ROOT_DIR}/.venv/bin/pyside6-qsb" "${ROOT_DIR}/.venv/bin/qsb"; do
-    if [[ -x "${candidate}" ]]; then QSB="${candidate}"; break; fi
-done
+QSB="${QSB:-}"
 if [[ -z "${QSB}" ]]; then
-    QSB="$(command -v pyside6-qsb || command -v qsb || true)"
-fi
-if [[ -z "${QSB}" ]]; then
+    # Prefer the distro's Qt tools with the distro's PySide6.
     for candidate in /usr/lib64/qt6/bin/qsb /usr/lib/qt6/bin/qsb; do
         if [[ -x "${candidate}" ]]; then QSB="${candidate}"; break; fi
     done
+fi
+if [[ -z "${QSB}" ]]; then
+    QSB="$(command -v qsb || command -v pyside6-qsb || true)"
 fi
 if [[ -z "${QSB}" ]]; then
     echo "Missing Qt shader compiler (pyside6-qsb or qsb)." >&2
@@ -51,8 +46,9 @@ trap 'rm -rf "${SHADER_DIR}"' EXIT
 "${QSB}" --glsl "300 es,330" --hlsl 50 --msl 12 \
     -o "${SHADER_DIR}/carbon.frag.qsb" "${ROOT_DIR}/gui/qml/carbon.frag"
 cd "${ROOT_DIR}"
+rm -rf "${APPDIR}" "${BUILD_DIR}" "${DIST_DIR}"
 AYOMONITOR_PACKAGED_SHADER="${SHADER_DIR}/carbon.frag.qsb" \
-    "${PYINSTALLER}" --noconfirm "${ROOT_DIR}/AyoMonitor.spec"
+    "${PYTHON}" -m PyInstaller --noconfirm "${ROOT_DIR}/AyoMonitor.spec"
 
 mkdir -p "${APPDIR}/usr/bin"
 cp -a "${DIST_DIR}/AyoMONITOR/." "${APPDIR}/usr/bin/"

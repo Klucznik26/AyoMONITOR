@@ -201,11 +201,11 @@ AyoMONITOR stores user settings here:
 
 The repository includes a local AppImage build pipeline.
 
-1. Create and populate the virtual environment:
+1. Install Pillow, psutil, PySide6, PyInstaller and Qt shader tools for your system Python. The build uses `/usr/bin/python3` by default, with no virtual environment required. Check dependencies:
 ```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt pyinstaller
+/usr/bin/python3 -c "import PIL, psutil, PySide6.QtQuickWidgets, PyInstaller"
 ```
+If PyInstaller is not available from your distribution, it can be installed into a separate build-tool directory using `pip --target`; expose that directory through `PYTHONPATH` when building. Avoid modifying distribution-managed Python packages. Override `PYTHON` or `QSB` only when needed.
 2. Download `appimagetool` into `.build-tools/`:
 ```bash
 mkdir -p .build-tools
