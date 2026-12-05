@@ -1,5 +1,5 @@
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QFrame, QLabel, QVBoxLayout
+from PySide6.QtWidgets import QFrame, QVBoxLayout
+from gui.monitor_system_header_ui import SystemHeaderUI
 
 from gui.monitor_main_sections_ui import (
     CpuSection,
@@ -24,17 +24,9 @@ class OverviewUI(QFrame):
         layout.setContentsMargins(15, 8, 15, 8)
         layout.setSpacing(3)
 
-        self.hero = QFrame()
-        self.hero.setObjectName('heroPanel')
-        self.hero.setMinimumHeight(78)
-        self.hero.setMaximumHeight(78)
-        hero_layout = QVBoxLayout(self.hero)
-        hero_layout.setContentsMargins(16, 4, 16, 4)
-        self.title = QLabel()
-        self.title.setObjectName('heroDistro')
-        self.title.setAlignment(Qt.AlignCenter)
-        self.title.setWordWrap(True)
-        hero_layout.addWidget(self.title)
+        self.hero = SystemHeaderUI(self)
+        self.title = self.hero.title  # compatibility alias
+        self.subtitle = self.hero.subtitle
         layout.addWidget(self.hero)
 
         self.sys_section = SystemInfoSection(self.strings, self.static_view.system_info)
@@ -54,7 +46,7 @@ class OverviewUI(QFrame):
 
     def retranslate_ui(self):
         distro_name = self.static_view.system_info.get('distro') or self.strings.get('sys_info', 'System')
-        self.title.setText(distro_name)
+        self.hero.set_distro(distro_name)
         self.sys_section.update_texts(self.strings)
         self.cpu_section.update_texts(self.strings)
         self.mem_section.update_texts(self.strings)

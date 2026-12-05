@@ -59,19 +59,6 @@ class ThemeSelectorLogic:
         QLabel[secondary="true"] {{
             color: {theme['text_muted']};
         }}
-        QLabel#heroDistro {{
-            font-size: 28px;
-            font-weight: 800;
-            color: {theme['title']};
-            letter-spacing: 1px;
-        }}
-        QFrame#heroPanel {{
-            background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                stop:0 {theme['bg_panel']},
-                stop:1 {theme['bg_panel_alt']});
-            border-radius: 16px;
-            border: 1px solid {theme['border']};
-        }}
         QFrame#narrowPanel QPushButton#iconButton {{
             background-color: transparent;
             border: none;

@@ -57,6 +57,8 @@ class MonitorController(QObject):
     def refresh_style(self, _code=None):
         theme = (self.theme_provider() if self.theme_provider is not None
                  else ThemeSelectorLogic.get_theme(self.core.current_theme))
+        if self.overview is not None:
+            self.overview.hero.apply_theme(theme)
         cpu = self.overview.cpu_section if self.overview is not None else self.cpu
         if cpu is not None:
             cpu.apply_theme(theme)
