@@ -50,7 +50,7 @@ def create_carbon_background(panel):
         temporary = tempfile.TemporaryDirectory(prefix="ayomonitor-carbon-")
         shader = Path(temporary.name) / "carbon.frag.qsb"
         subprocess.run(
-            [qsb, "--glsl", "100 es,120,150", "--hlsl", "50",
+            [qsb, "--glsl", "300 es,330", "--hlsl", "50",
              "--msl", "12", "-o", str(shader),
              str(MATERIAL_ROOT / "carbon.frag")],
             check=True, capture_output=True, text=True, timeout=30,
@@ -63,16 +63,16 @@ def create_carbon_background(panel):
         view.setClearColor(background_color(panel))
         view.setInitialProperties({
             "shaderUrl": QUrl.fromLocalFile(str(shader)),
-            "materialMode": 7.0,
-            "materialColor": QColor("#252a32"),
-            "grainStrength": 1.0,
-            "chaos": 0.65,
-            "curvature": 0.88,
-            "roughness": 0.36,
-            "anisotropy": 0.75,
-            "lightX": 0.40,
-            "lightY": 0.40,
-            "lightPower": 1.0,
+            "materialMode": 12.0,
+            "materialColor": QColor("#4f565d"),
+            "grainStrength": 0.95,
+            "chaos": 0.58,
+            "curvature": 0.84,
+            "roughness": 0.52,
+            "anisotropy": 0.28,
+            "lightX": 0.42,
+            "lightY": 0.38,
+            "lightPower": 0.95,
         })
         view.setSource(QUrl.fromLocalFile(str(MATERIAL_ROOT / "CarbonPanel.qml")))
         if view.status() != QQuickWidget.Status.Ready or view.rootObject() is None:
@@ -83,7 +83,7 @@ def create_carbon_background(panel):
         temporary = None
         return view
     except Exception as exc:
-        print(f"[AyoMONITOR] Carbon unavailable; using original panel: {exc}")
+        print(f"[AyoMONITOR] Titanium unavailable; using original panel: {exc}")
         if isinstance(exc, subprocess.CalledProcessError) and exc.stderr:
             print(exc.stderr)
         if view is not None:
