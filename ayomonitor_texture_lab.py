@@ -5,6 +5,7 @@ Run from the repository with python3 ayomonitor_texture_lab.py.
 This changes only the live test window, never saved application settings.
 """
 import math
+import os
 import random
 import sys
 import tempfile
@@ -152,6 +153,7 @@ class TextureLab:
 
 
 def main():
+    os.environ['AYOMONITOR_CARBON'] = '0'
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     app.setApplicationVersion(APP_VERSION)

@@ -85,6 +85,7 @@ class MainUI(QMainWindow):
     def apply_theme(self):
         self.setStyleSheet(ThemeSelectorLogic.get_stylesheet(self.controller.current_theme))
         theme = ThemeSelectorLogic.get_theme(self.controller.current_theme)
+        self.settings_ui.apply_theme(theme)
         self.overview_ui.cpu_section.apply_theme(theme)
         self.workspace_ui.preview_ui.history.apply_theme(theme)
 
