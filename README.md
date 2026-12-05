@@ -75,7 +75,7 @@ Features:
 
 AyoMONITOR uses JSON-based translations stored in:
 
-`i18n/<language>.json`
+`i18n/monitor_<language>.json`
 
 Features:
 
@@ -93,7 +93,7 @@ Features:
 
 ## 🌐 Supported Languages
 
-AyoMONITOR currently supports 42 interface languages:
+AyoMONITOR currently supports 49 interface languages:
 
 | | | |
 |---|---|---|
@@ -117,17 +117,16 @@ AyoMONITOR currently supports 42 interface languages:
 Current project structure:
 
 - `AyoMonitor.py` - main launcher
-- `main.py` - alternate entrypoint
 - `config/` - configuration storage
-- `core/` - controller, monitoring engine, localization, view models
-- `gui/` - windows, dialogs, widgets, sections
-- `themes/` - theme definitions and theme manager
+- `core/` - `monitor_main_logic`, `monitor_engine_logic`, `monitor_settings_logic`, `monitor_theme_selector_logic`, `monitor_view_models`
+- `gui/` - `monitor_main_ui`, `monitor_settings_ui`, `monitor_overview_ui`, `monitor_preview_ui`, `monitor_settings_language_ui`, `monitor_settings_info_ui`, `monitor_theme_selector_ui`, monitor widgets
+- `themes/` - theme definitions used by the active runtime theme selector
 - `i18n/` - JSON translations
-- `assets/` - branding assets and images
+- `assets/` - branding assets and active UI images
 - `screenshots/` - README preview images
 - `scripts/` - packaging helpers
 
-The current architecture separates UI rendering from application logic, making interface replacement easier without rewriting monitoring logic.
+The current architecture separates UI rendering from application logic while keeping one active interface implementation in `gui/`.
 
 ## 🛠 Technology
 
