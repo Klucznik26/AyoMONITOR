@@ -80,7 +80,7 @@ class ThemeSelectorUI(QDialog):
         layout.setSpacing(0)
         layout.addWidget(FileDialogTitleBar(
             self, theme, normal, active, selected, disabled,
-            translate=lambda key: tr(key, tr('cancel', 'Cancel')),
+            translate=lambda key: tr(key, tr('btn_close', 'Close')),
             emblem_shape='<path d="M12 3a9 9 0 1 0 0 18h2a2 2 0 0 0 1-3.7 2 2 0 0 1 1-3.7h2a3 3 0 0 0 3-3C21 6 17 3 12 3Z"/><circle cx="8" cy="9" r="0.8"/><circle cx="12" cy="7" r="0.8"/><circle cx="16" cy="9" r="0.8"/>',
         ))
         self.main_container = QWidget(self)

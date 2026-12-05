@@ -82,7 +82,7 @@ class SettingsLanguageUI(QDialog):
         layout.setSpacing(0)
         layout.addWidget(FileDialogTitleBar(
             self, theme, normal, active, selected, disabled,
-            translate=lambda key: self.parent_strings.get(key, self.parent_strings.get('cancel', 'Cancel')),
+            translate=lambda key: self.parent_strings.get(key, self.parent_strings.get('btn_close', 'Close')),
             emblem_shape='<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
         ))
 

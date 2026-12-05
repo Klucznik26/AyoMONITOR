@@ -165,7 +165,9 @@ class MonitorUiSmokeTests(unittest.TestCase):
                     theme_dialog = ThemeSelectorUI(window.strings, window)
                     language_dialog = SettingsLanguageUI(window.controller.current_theme, window.strings, window.controller.get_language_options(), window)
                     self.assertTrue(theme_dialog.windowTitle() == '' or isinstance(theme_dialog.windowTitle(), str))
-                    self.assertIn('languageSelectorRoot', language_dialog.styleSheet())
+                    self.assertEqual(language_dialog.main_container.objectName(), 'languageSelectorRoot')
+                    self.assertIn('QWidget#languageSelectorRoot', language_dialog.main_container.styleSheet())
+                    self.assertIn('QDialog#ayoLanguageDialog', language_dialog.styleSheet())
                 finally:
                     window.close()
                     if theme_dialog is not None:
