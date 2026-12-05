@@ -89,6 +89,8 @@ Item {
                             readonly property real pitch: height / 10
                             readonly property int full: Math.floor(Math.max(0, load) / 10)
                             readonly property real fraction: Math.max(0, load) / 10 - full
+                            readonly property color partialColor: full < 5 ? root.colors.loadLow :
+                                                                  full < 8 ? root.colors.loadMedium : root.colors.loadHigh
 
                             function chevron(i) {
                                 const y = height - (i + 1) * pitch
@@ -135,11 +137,8 @@ Item {
                                 }
                                 ShapePath {
                                     strokeWidth: -1
-                                    fillColor: {
-                                        let c = meter.full < 5 ? root.colors.loadLow :
-                                                meter.full < 8 ? root.colors.loadMedium : root.colors.loadHigh
-                                        return Qt.rgba(c.r, c.g, c.b, meter.fraction)
-                                    }
+                                    fillColor: Qt.rgba(meter.partialColor.r, meter.partialColor.g,
+                                                       meter.partialColor.b, meter.fraction)
                                     PathSvg {
                                         path: meter.full < 10 && meter.fraction > 0 ?
                                               meter.chevron(meter.full) : ""
