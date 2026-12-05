@@ -1,12 +1,13 @@
 import json
 import os
+import re
 
 from config.settings import ConfigManager
 from core.monitor_paths import resource_path
 
 
 APP_NAME = "AyoMONITOR"
-APP_VERSION = "1.7.1"
+APP_VERSION = "1.9.0"
 _LANG_CACHE = {}
 _THEME_NAMES = None
 LANGUAGE_OPTIONS = [
@@ -68,7 +69,12 @@ class SettingsLogic:
         except Exception as exc:
             print(f"Blad ladowania jezyka {lang_code}: {exc}")
             _LANG_CACHE[lang_code] = {}
-        _LANG_CACHE[lang_code].update(SettingsLogic._theme_names(lang_code))
+        strings = _LANG_CACHE[lang_code]
+        # All translated titles use the single application version constant.
+        if "app_title" in strings:
+            strings["app_title"] = re.sub(r"\b\d+\.\d+\.\d+\b", APP_VERSION,
+                                          strings["app_title"])
+        strings.update(SettingsLogic._theme_names(lang_code))
         return _LANG_CACHE[lang_code]
 
     @staticmethod

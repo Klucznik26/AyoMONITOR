@@ -1,4 +1,4 @@
-# AyoMONITOR v 1.1.0 - Intelligent System Hardware Monitor
+# AyoMONITOR v 1.9.0 - Intelligent System Hardware Monitor
 
 ## Download
 
@@ -22,7 +22,18 @@ AyoMONITOR focuses on:
 - modern Qt design
 - theme-aware desktop experience
 
+## What's new in 1.9.0
+
+- Modular monitoring core and reusable local Python/Qt API for independent panels.
+- Physical-core CPU tiles with separate logical-thread activity, using Qt Quick with a QWidget fallback.
+- 60-second CPU, GPU, CPU-temperature and RAM history.
+- Seven shared Ayo themes and 49-language cabochon selectors.
+- Rough titanium sidebar, animated AyoMONITOR signature, silver seven-segment clock and technical system header.
+- Semantic resource gradients for RAM, SWAP, disk, GPU and VRAM.
+
 ## 📸 Screenshots
+
+The existing gallery shows earlier versions until the new captures are imported.
 
 ### Main Interface Themes
 
@@ -47,7 +58,8 @@ AyoMONITOR focuses on:
 
 ### 🖥 System Monitoring
 
-- live CPU usage preview for every logical core
+- live CPU usage grouped by physical core, with separate logical-thread activity
+- 60-second history graphs for CPU, GPU, CPU temperature and RAM
 - CPU model, physical core count, and logical core count
 - RAM and SWAP usage with percent and absolute values
 - root filesystem usage with percent and absolute values
@@ -64,6 +76,7 @@ Available themes:
 - Relax
 - Arctic
 - System
+- Black & Emerald (default)
 
 Features:
 
@@ -117,6 +130,7 @@ AyoMONITOR currently supports 49 interface languages:
 Current project structure:
 
 - `AyoMonitor.py` - main launcher
+- `ayomonitor_api.py` - local embedding API (version 1)
 - `config/` - configuration storage
 - `core/` - `monitor_main_logic`, `monitor_engine_logic`, `monitor_settings_logic`, `monitor_theme_selector_logic`, `monitor_view_models`
 - `gui/` - `monitor_main_ui`, `monitor_settings_ui`, `monitor_overview_ui`, `monitor_preview_ui`, `monitor_settings_language_ui`, `monitor_settings_info_ui`, `monitor_theme_selector_ui`, monitor widgets
@@ -126,12 +140,12 @@ Current project structure:
 - `screenshots/` - README preview images
 - `scripts/` - packaging helpers
 
-The current architecture separates UI rendering from application logic while keeping one active interface implementation in `gui/`.
+`ayomonitor_api.py` exposes `MonitorCore`, `MonitorController`, `MonitorWorkspace` and independent panels. Multiple views can share one sampling core; Qt Quick panels retain QWidget fallbacks. See [modular workspace documentation](docs/MODULAR_WORKSPACE.md).
 
 ## 🛠 Technology
 
 - Python 3.10+
-- PySide6 (Qt for Python)
+- PySide6 (Qt Widgets and Qt Quick)
 - psutil
 - Pillow
 
@@ -139,6 +153,7 @@ Optional system tools:
 
 - `nvidia-smi` for NVIDIA GPU stats
 - `lspci` for generic GPU detection fallback
+- `pyside6-qsb` or `qsb` for the titanium shader (the themed sidebar remains available without it)
 
 ## 📋 Requirements
 
@@ -154,6 +169,12 @@ Optional system tools:
 ```bash
 pip install -r requirements.txt
 python AyoMonitor.py
+```
+
+## Tests
+
+```bash
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software AYOMONITOR_QTQUICK=1 python3 -m unittest discover -s tests -v
 ```
 
 ## 🧠 GPU Notes

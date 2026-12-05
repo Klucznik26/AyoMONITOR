@@ -3,7 +3,7 @@ import re
 
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QFontMetrics, QPalette
-from PySide6.QtWidgets import QFrame, QLabel, QSizePolicy, QVBoxLayout
+from PySide6.QtWidgets import QApplication, QFrame, QLabel, QSizePolicy, QVBoxLayout
 
 from gui.monitor_cpu_grid_ui import _color
 
@@ -94,12 +94,18 @@ class SystemHeaderUI(QFrame):
         self.subtitle.setVisible(bool(subtitle))
 
     def apply_theme(self, theme):
-        palette = self.palette()
+        # QSS may set the widget's Base brush to transparent. Resolve native
+        # system roles from the application palette instead of that brush.
+        palette = QApplication.palette()
         base = _color(theme.get("bg_panel", ""), palette, QPalette.ColorRole.Window)
         alt = _color(theme.get("bg_panel_alt", ""), palette, QPalette.ColorRole.Base)
         text = _color(theme.get("title", ""), palette, QPalette.ColorRole.WindowText)
         muted = _color(theme.get("text_muted", ""), palette, QPalette.ColorRole.Mid)
         border = theme.get("border", "palette(mid)")
+        if base.alpha() < 255:
+            base = _mix(palette.color(QPalette.ColorRole.Window), base, base.alphaF())
+        if alt.alpha() < 255:
+            alt = _mix(base, alt, alt.alphaF())
         top = _mix(base, text, 0.055).name()
         bottom = _mix(base, alt, 0.65).name()
         self.setStyleSheet(

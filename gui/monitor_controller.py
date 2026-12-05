@@ -61,9 +61,9 @@ class MonitorController(QObject):
         if self.overview is not None:
             self.overview.hero.apply_theme(theme)
             panels = (self.overview.cpu_section, self.overview.mem_section,
-                      self.overview.disk_section, self.overview.gpu_section)
+                      self.overview.disk_section, self.overview.gpu_section, self.overview.pillow_section)
         else:
-            panels = (self.cpu, self.memory, self.disk, self.gpu)
+            panels = (self.cpu, self.memory, self.disk, self.gpu, self.status)
         for panel in panels:
             if panel is not None:
                 panel.apply_theme(theme)

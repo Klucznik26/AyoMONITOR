@@ -1,4 +1,5 @@
 from PySide6.QtWidgets import (
+    QApplication,
     QFormLayout,
     QFrame,
     QGridLayout,
@@ -8,9 +9,9 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtGui import QColor, QPainter, QPalette, QPen
 from PySide6.QtCore import Qt
-from gui.monitor_cpu_grid_ui import CpuGridUI
+from gui.monitor_cpu_grid_ui import CpuGridUI, _color
 from gui.monitor_usage_bar_ui import UsageBarUI
 
 
@@ -196,7 +197,12 @@ class StatusBadgeWidget(QWidget):
         super().__init__(parent)
         self._state = "ok"
         self._text = "OK"
+        self._theme = {}
         self.setMinimumSize(110, 36)
+
+    def apply_theme(self, theme):
+        self._theme = dict(theme or {})
+        self.update()
 
     def set_status(self, state: str, text: str):
         self._state = state or "ok"
@@ -228,7 +234,8 @@ class StatusBadgeWidget(QWidget):
         painter.setBrush(accent)
         painter.drawRoundedRect(indicator_rect, 6, 6)
 
-        painter.setPen(self.palette().color(self.foregroundRole()))
+        painter.setPen(_color(self._theme.get('text', ''), QApplication.palette(),
+                              QPalette.ColorRole.Text))
         font = painter.font()
         font.setPixelSize(12)
         font.setBold(True)
@@ -254,6 +261,9 @@ class PillowStatusSection(QGroupBox):
         layout.addWidget(self.temp_label, 0, Qt.AlignRight)
         self._last_strings = strings
         self._set_temperature(None)
+
+    def apply_theme(self, theme):
+        self.status_badge.apply_theme(theme)
 
     def update_texts(self, strings):
         self._last_strings = strings

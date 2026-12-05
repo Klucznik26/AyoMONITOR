@@ -4,6 +4,7 @@ import unittest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication
+from PySide6.QtGui import QColor, QPalette
 from core.monitor_theme_selector_logic import ThemeSelectorLogic
 from gui.monitor_system_header_ui import SystemHeaderUI, split_distro_name
 
@@ -44,3 +45,21 @@ class SystemHeaderTests(unittest.TestCase):
             self.assertTrue(header.title.toolTip().startswith("Very long"))
         finally:
             header.close()
+
+    def test_system_header_uses_native_palette_not_transparent_widget_base(self):
+        original = QApplication.palette()
+        header = SystemHeaderUI()
+        try:
+            native = QPalette(original)
+            native.setColor(QPalette.ColorRole.Base, QColor("#ffffff"))
+            native.setColor(QPalette.ColorRole.Text, QColor("#222222"))
+            QApplication.setPalette(native)
+            local = header.palette()
+            local.setColor(QPalette.ColorRole.Base, QColor(0, 0, 0, 0))
+            header.setPalette(local)
+            header.apply_theme(ThemeSelectorLogic.get_theme("system"))
+            self.assertIn("stop:0.55 #ffffff", header.styleSheet())
+            self.assertIn("color: #222222", header.styleSheet())
+        finally:
+            header.close()
+            QApplication.setPalette(original)
