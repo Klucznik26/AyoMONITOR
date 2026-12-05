@@ -43,7 +43,9 @@ theme_provider=lambda: {}, parent=host). Retain the controller and core.
 Do not attach multiple controllers to the same widgets. Views can share one
 core without additional polling or duplicate history samples. New controllers
 receive the latest available disk/GPU values and the existing history.
-A host can omit the sidebar, clock, history or signature. Palette injection
+A host can omit the sidebar, clock, history or signature. If the host keeps
+SettingsUI it must bind its buttons to host actions; the standalone MainUI
+provides the application-specific dialogs and close action. Palette injection
 affects custom painting; the host supplies its own QSS. Settings still use
 the existing AyoMONITOR configuration unless a custom session is passed.
 

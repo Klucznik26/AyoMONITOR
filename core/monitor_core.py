@@ -120,7 +120,7 @@ class MonitorCore(QObject):
             self.error.emit(message)
 
     def can_close(self):
-        return self._thread is None or not self._thread.isRunning()
+        return self._thread is None
 
     def shutdown(self):
         """Terminal, cooperative shutdown. Return False if close must wait."""
@@ -131,7 +131,7 @@ class MonitorCore(QObject):
         self._thread.quit()
         # Do not terminate a worker sampling a device. Finished is delivered
         # to the owning event loop and allows the host to close safely.
-        return not self._thread.isRunning()
+        return False
 
     @Slot()
     def _thread_finished(self):

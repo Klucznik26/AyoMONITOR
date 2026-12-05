@@ -1,3 +1,4 @@
+import logging
 import os
 
 from PySide6.QtCore import QTimer
@@ -26,6 +27,7 @@ class MainUI(QMainWindow):
         self.overview_ui = None
         self._close_pending = False
         self.core.closed.connect(self._on_core_closed)
+        self.core.error.connect(self._on_sampling_error)
         self.setMinimumSize(1050, 700)
         self.resize(1050, 700)
         self._build_ui()
@@ -113,6 +115,9 @@ class MainUI(QMainWindow):
 
     def shutdown(self):
         return self.core.shutdown()
+
+    def _on_sampling_error(self, message):
+        logging.warning('AyoMONITOR sampling failed: %s', message)
 
     def _on_core_closed(self):
         if self._close_pending:

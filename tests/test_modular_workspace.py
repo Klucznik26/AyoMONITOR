@@ -49,8 +49,8 @@ class ModularWorkspaceTests(unittest.TestCase):
             ctl2.deleteLater()
             other.close()
         finally:
-            core.shutdown()
-            self.wait_for(lambda: core._thread is None)
+            self.assertFalse(core.shutdown())
+            self.wait_for(core.can_close)
             ctl.deleteLater()
             cpu.close()
             memory.close()

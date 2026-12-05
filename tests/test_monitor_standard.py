@@ -100,6 +100,13 @@ class MonitorI18nTests(unittest.TestCase):
             empties = [key for key, value in payload.items() if value in ('', None)]
             self.assertEqual(empties, [], msg=path.name)
 
+    def test_shared_theme_names(self):
+        keys = {'theme_' + code for code in ThemeSelectorLogic.get_theme_codes()}
+        for code, _, _ in SettingsLogic.get_language_options():
+            strings = SettingsLogic.load_strings(code)
+            self.assertTrue(all(strings.get(key) for key in keys), code)
+        self.assertEqual(SettingsLogic.load_strings('pl')['theme_emerald'], 'Czerń i szmaragd')
+
     def test_runtime_referenced_keys_exist_in_translations(self):
         used_keys = extract_i18n_keys()
         strings = json.loads((I18N_DIR / 'monitor_en.json').read_text(encoding='utf-8'))
