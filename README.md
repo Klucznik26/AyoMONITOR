@@ -33,19 +33,27 @@ AyoMONITOR focuses on:
 
 ## 📸 Screenshots
 
-The existing gallery shows earlier versions until the new captures are imported.
+### Black & Emerald — Default Theme
 
-### Main Interface Themes
+![Black & Emerald](screenshots/main_view_emerald.png)
 
-| Dark | Light | Creative | Relax | Arctic |
-|---|---|---|---|---|
-| [![Dark](screenshots/main_view_dark.png)](screenshots/main_view_dark.png) | [![Light](screenshots/main_view_light.png)](screenshots/main_view_light.png) | [![Creative](screenshots/main_view_creative.png)](screenshots/main_view_creative.png) | [![Relax](screenshots/main_view_relax.png)](screenshots/main_view_relax.png) | [![Arctic](screenshots/main_view_arctic.png)](screenshots/main_view_arctic.png) |
+### Available Themes
 
-### Functional Views
+| Dark | Light | Creative |
+|---|---|---|
+| ![Dark](screenshots/main_view_dark.png) | ![Light](screenshots/main_view_light.png) | ![Creative](screenshots/main_view_creative.png) |
 
-| Language Selection | Theme Selection |
+| Relax | Arctic | System |
+|---|---|---|
+| ![Relax](screenshots/main_view_relax.png) | ![Arctic](screenshots/main_view_arctic.png) | ![System](screenshots/main_view_system.png) |
+
+### Language and Theme Selection
+
+| 49 Languages | 7 Themes |
 |---|---|
-| <a href="screenshots/language_selection_menu.png"><img src="screenshots/language_selection_menu.png" alt="Language Selection" width="350"></a> | <a href="screenshots/selection_theme.png"><img src="screenshots/selection_theme.png" alt="Theme Selection" width="350"></a> |
+| ![Languages](screenshots/language_selection_menu.png) | ![Themes](screenshots/selection_theme.png) |
+
+Screenshots show the interface before the final 1.9.0 version bump and System theme contrast fix.
 
 ## 🧩 Icons
 
