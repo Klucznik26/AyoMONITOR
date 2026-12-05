@@ -17,12 +17,13 @@ if packaged_shader:
 
 hiddenimports = [
     "PySide6.QtQuickWidgets",
-    "dark",
-    "light",
-    "creative",
-    "relax",
-    "arctic",
+    "themes.dark",
+    "themes.light",
+    "themes.creative",
+    "themes.relax",
+    "themes.arctic",
     "themes.emerald",
+    "themes.system",
     "ayomonitor_api",
 ]
 
