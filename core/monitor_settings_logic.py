@@ -26,7 +26,7 @@ LANGUAGE_OPTIONS = [
     ("ka", "\U0001f1ec\U0001f1ea", "\u10e5\u10d0\u10e0\u10d7\u10e3\u10da\u10d8"), ("ja", "\U0001f1ef\U0001f1f5", "\u65e5\u672c\u8a9e"),
     ("is", "\U0001f1ee\U0001f1f8", "\u00cdslenska"), ("hy", "\U0001f1e6\U0001f1f2", "\u0540\u0561\u0575\u0565\u0580\u0565\u0576"),
     ("hu", "\U0001f1ed\U0001f1fa", "Magyar"), ("hr", "\U0001f1ed\U0001f1f7", "Hrvatski"),
-    ("hi", "\U0001f1ee\U0001f1f3", "Hindi"), ("gl", "\U0001f1ea\U0001f1f8", "Galego"),
+    ("hi", "\U0001f1ee\U0001f1f3", "हिंदी"), ("gl", "\U0001f1ea\U0001f1f8", "Galego"),
     ("ga", "\U0001f1ee\U0001f1ea", "Gaeilge"), ("fr", "\U0001f1eb\U0001f1f7", "Fran\u00e7ais"),
     ("fi", "\U0001f1eb\U0001f1ee", "Suomi"), ("eu", "\U0001f1ea\U0001f1f8", "Euskara"),
     ("et", "\U0001f1ea\U0001f1ea", "Eesti"), ("es", "\U0001f1ea\U0001f1f8", "Espa\u00f1ol"),

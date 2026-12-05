@@ -13,11 +13,6 @@ from gui.monitor_dialog_title_ui import FileDialogTitleBar, _color
 from gui.monitor_cabochon_ui import CabochonOptionUI
 from gui.monitor_silver_orbit_ui import install_silver_orbit
 
-SAFE_NATIVE_LABELS = {
-    "hi": "Hindi",
-}
-
-
 def _load_flag_svgs():
     """Load bundled vector art, never a system font or a network resource."""
     directory = Path(resource_path("assets", "icons"))
@@ -143,15 +138,14 @@ class SettingsLanguageUI(QDialog):
         code = _code
         key = f"lang_{code}"
         localized_name = self.parent_strings.get(key, key)
-        safe_native_name = SAFE_NATIVE_LABELS.get(code, native_name)
 
         if localized_name == key:
-            localized_name = safe_native_name
+            localized_name = native_name
 
-        if localized_name == safe_native_name:
-            self.info_label.setText(safe_native_name)
+        if localized_name == native_name:
+            self.info_label.setText(native_name)
         else:
-            self.info_label.setText(f"{safe_native_name} — {localized_name}")
+            self.info_label.setText(f"{native_name} — {localized_name}")
 
     def on_leave(self):
         if self._current_label:

@@ -158,7 +158,7 @@ class MonitorUiSmokeTests(unittest.TestCase):
                         window.controller.set_theme(theme_code)
                         window.apply_theme()
                         self.assertTrue(window.styleSheet().strip())
-                    for lang_code, _flag, _name in SettingsLogic.get_language_options()[:5]:
+                    for lang_code, _flag, _name in SettingsLogic.get_language_options():
                         window.controller.set_language(lang_code)
                         window.retranslate_ui()
                         self.assertEqual(window.windowTitle(), window.strings.get('app_title', 'AyoMONITOR'))

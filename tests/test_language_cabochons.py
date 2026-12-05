@@ -27,6 +27,8 @@ class LanguageCabochonTests(unittest.TestCase):
             self.assertIsNone(dialog.selected_language)
             dialog.on_hover(buttons["en"].flag, buttons["en"].native_name, "en")
             self.assertIn("English", dialog.info_label.text())
+            dialog.on_hover(buttons["hi"].flag, buttons["hi"].native_name, "hi")
+            self.assertIn("हिंदी", dialog.info_label.text())
             dialog.on_leave()
             self.assertIn("Polski", dialog.info_label.text())
             buttons["en"].click()
