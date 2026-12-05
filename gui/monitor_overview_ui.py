@@ -18,7 +18,7 @@ class OverviewUI(QFrame):
         self.strings = controller.strings
         self.static_view = controller.get_static_view()
         self.setObjectName('leftPanel')
-        self.setMinimumWidth(690)
+        self.setMinimumWidth(680)  # 1050 - 20 margins - 20 gaps - 60 sidebar - 270 preview
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(15, 8, 15, 8)
