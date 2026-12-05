@@ -16,8 +16,11 @@ Item {
         anchors.fill: parent
         clip: true
         model: cpuModel
-        property int columns: Math.max(1, Math.min(Math.ceil(Math.max(1, count) / 2),
-                                                   Math.floor(width / cpuModel.minimumCellWidth)))
+        // The context model may become null during construction or teardown.
+        // Keep the layout valid until the model is available again.
+        property int columns: cpuModel ? Math.max(1, Math.min(
+                                  Math.ceil(Math.max(1, count) / 2),
+                                  Math.floor(width / Math.max(1, cpuModel.minimumCellWidth)))) : 1
         cellWidth: Math.max(1, Math.floor(width / columns))
         cellHeight: Math.max(70, Math.min(90, Math.floor(height / 2)))
         boundsBehavior: Flickable.StopAtBounds

@@ -153,6 +153,15 @@ class CpuGridTests(unittest.TestCase):
             self.assertEqual(grid.property("count"), 14)
             self.assertEqual(grid.property("columns"), 7)
             self.assertFalse(widget.quick.grabFramebuffer().isNull())
+            # Simulate the context model becoming unavailable during teardown.
+            widget.quick.rootContext().setContextProperty("cpuModel", None)
+            self.app.processEvents()
+            self.assertEqual(grid.property("columns"), 1)
+            self.assertEqual(grid.property("count"), 0)
+            widget.quick.rootContext().setContextProperty("cpuModel", widget.model)
+            self.app.processEvents()
+            self.assertEqual(grid.property("count"), 14)
+            self.assertEqual(grid.property("columns"), 7)
         finally:
             widget.close()
 
