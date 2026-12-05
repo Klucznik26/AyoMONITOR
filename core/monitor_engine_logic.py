@@ -5,6 +5,8 @@ import subprocess
 import os
 import time
 
+from core.monitor_cpu_topology import read_cpu_ids, read_cpu_topology
+
 try:
     from PIL import Image, ImageDraw
 except ModuleNotFoundError:
@@ -17,6 +19,7 @@ class MonitorEngine:
         self.gpu_mode, self.gpu_names = self._detect_gpus()
         self.pillow_available = Image is not None and ImageDraw is not None
         self._cpu_cache = None
+        self.cpu_sample_ids = None
         self._cpu_cache_at = 0.0
         self._memory_cache = None
         self._memory_cache_at = 0.0
@@ -57,17 +60,31 @@ class MonitorEngine:
             except FileNotFoundError:
                 cpu_name = "Nieznany"
 
+        ids = read_cpu_ids()
+        logical = len(ids) if ids is not None else (psutil.cpu_count(logical=True) or 0)
+        rows = read_cpu_topology(ids) if ids is not None else [
+            {"cpu_id": n, "core": None, "thread": None} for n in range(logical)
+        ]
         return {
             "name": cpu_name,
             "physical_cores": psutil.cpu_count(logical=False),
-            "logical_cores": psutil.cpu_count(logical=True)
+            "logical_cores": logical,
+            "topology": rows,
         }
 
     def get_cpu_usage(self):
         now = time.monotonic()
         if self._cpu_cache is not None and now - self._cpu_cache_at < 1.5:
             return self._cpu_cache
+        before = read_cpu_ids()
         percents = psutil.cpu_percent(percpu=True)
+        after = read_cpu_ids()
+        if before is None and after is None:
+            self.cpu_sample_ids = None
+        elif before == after and after is not None and len(after) == len(percents):
+            self.cpu_sample_ids = list(after)
+        else:
+            self.cpu_sample_ids = []  # topology changed; do not mislabel this sample
         avg = sum(percents) / len(percents) if percents else 0
         self._cpu_cache = (percents, avg)
         self._cpu_cache_at = now

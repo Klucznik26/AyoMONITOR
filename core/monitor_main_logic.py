@@ -47,6 +47,7 @@ class MainLogic:
             gpu_stats = self.engine.get_gpu_usage(len(self._static_view.gpu_names))
         return RuntimeMonitorView(
             cpu_percents=cpu_percents,
+            cpu_ids=getattr(self.engine, 'cpu_sample_ids', None),
             cpu_temperature=self.engine.get_cpu_temperature(),
             memory=self.engine.get_memory_usage(),
             disk=disk_data,

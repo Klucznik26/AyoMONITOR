@@ -67,7 +67,7 @@ class OverviewUI(QFrame):
         self.retranslate_ui()
 
     def apply_runtime_view(self, runtime_view):
-        self.cpu_section.update_stats(runtime_view.cpu_percents)
+        self.cpu_section.update_stats(runtime_view.cpu_percents, runtime_view.cpu_ids)
         self.mem_section.update_stats(runtime_view.memory)
         if runtime_view.disk is not None:
             self.disk_section.update_stats(runtime_view.disk)

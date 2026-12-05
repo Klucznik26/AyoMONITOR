@@ -23,3 +23,4 @@ class RuntimeMonitorView:
     disk: dict | None
     gpu_stats: list | None
     pillow_status: PillowStatusView
+    cpu_ids: list | None = None
