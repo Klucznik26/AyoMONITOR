@@ -26,4 +26,5 @@ class WorkspaceUI(QWidget):
         self.preview_ui = PreviewUI(self.assets_root, self)
         layout.addWidget(self.settings_ui)
         layout.addWidget(self.overview_ui, 1)
-        layout.addWidget(self.preview_ui)
+        self.preview_ui.setFixedWidth(270)
+        layout.addWidget(self.preview_ui, 0)

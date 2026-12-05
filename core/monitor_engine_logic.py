@@ -227,14 +227,17 @@ class MonitorEngine:
         elif self.gpu_mode == "generic":
             for i in range(expected_count):
                 usage = 0
+                usage_available = False
                 path = f"/sys/class/drm/card{i}/device/gpu_busy_percent"
                 if os.path.exists(path):
                     try:
                         with open(path, 'r') as f:
                             usage = int(f.read().strip())
+                            usage_available = True
                     except Exception:
                         pass
-                results.append({"gpu_util": usage, "mem_percent": 0, "mem_used": 0, "mem_total": 0})
+                results.append({"gpu_util": usage, "usage_available": usage_available,
+                                "mem_percent": 0, "mem_used": 0, "mem_total": 0})
         self._gpu_cache = results
         self._gpu_cache_at = now
         return results

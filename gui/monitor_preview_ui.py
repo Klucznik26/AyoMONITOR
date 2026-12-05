@@ -3,6 +3,7 @@ from PySide6.QtWidgets import QFrame, QSizePolicy, QVBoxLayout
 
 from gui.monitor_clock_widgets import SevenSegmentClock
 from gui.monitor_signature_ui import SignatureUI
+from gui.monitor_history_ui import HistoryUI
 
 
 class PreviewUI(QFrame):
@@ -17,6 +18,8 @@ class PreviewUI(QFrame):
         layout.setContentsMargins(10, 10, 10, 10)
         layout.setSpacing(10)
         self.top_glass = QFrame(objectName='glassPanel')
+        self.top_glass.setMinimumHeight(155)
+        self.top_glass.setMaximumHeight(205)
         self.mid_glass = QFrame(objectName='glassPanel')
         self.bottom_glass = SignatureUI(self)
 
@@ -29,8 +32,9 @@ class PreviewUI(QFrame):
 
         mid_layout = QVBoxLayout(self.mid_glass)
         mid_layout.setContentsMargins(8, 8, 8, 8)
-        mid_layout.addStretch(1)
+        self.history = HistoryUI(self.mid_glass)
+        mid_layout.addWidget(self.history, 1)
 
-        layout.addWidget(self.top_glass, 1)
-        layout.addWidget(self.mid_glass, 2)
+        layout.addWidget(self.top_glass, 0)
+        layout.addWidget(self.mid_glass, 1)
         layout.addWidget(self.bottom_glass, 0)

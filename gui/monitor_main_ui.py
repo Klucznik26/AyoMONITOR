@@ -77,13 +77,16 @@ class MainUI(QMainWindow):
         self.settings_ui.btn_theme.setToolTip(self.strings.get('narrow_theme_tooltip', 'Motyw / Theme'))
         self.settings_ui.btn_close.setToolTip(self.strings.get('narrow_close_tooltip', 'Zamknij program'))
         self.overview_ui.update_texts(self.strings)
+        self.workspace_ui.preview_ui.history.update_texts(self.strings)
 
     def update_texts(self):
         self.retranslate_ui()
 
     def apply_theme(self):
         self.setStyleSheet(ThemeSelectorLogic.get_stylesheet(self.controller.current_theme))
-        self.overview_ui.cpu_section.apply_theme(ThemeSelectorLogic.get_theme(self.controller.current_theme))
+        theme = ThemeSelectorLogic.get_theme(self.controller.current_theme)
+        self.overview_ui.cpu_section.apply_theme(theme)
+        self.workspace_ui.preview_ui.history.apply_theme(theme)
 
     def _queue_runtime_refresh(self, force=False):
         if not force and not self.isVisible():
@@ -104,6 +107,8 @@ class MainUI(QMainWindow):
         self._runtime_refresh_pending = False
         if self.overview_ui is not None:
             self.overview_ui.apply_runtime_view(runtime_view)
+            self.workspace_ui.preview_ui.history.update_stats(
+                runtime_view, self.overview_ui.static_view.gpu_mode)
 
     def open_info(self):
         SettingsInfoUI(self.strings, self.styleSheet(), self.controller.current_theme, self).exec()
