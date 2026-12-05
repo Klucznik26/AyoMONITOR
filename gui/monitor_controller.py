@@ -6,7 +6,7 @@ from core.monitor_theme_selector_logic import ThemeSelectorLogic
 class MonitorController(QObject):
     def __init__(self, core, parent=None, *, overview=None, system=None,
                  cpu=None, memory=None, disk=None, gpu=None, status=None,
-                 history=None, theme_provider=None):
+                 history=None, clock=None, theme_provider=None):
         super().__init__(parent)
         if overview is not None and any(p is not None for p in (system, cpu, memory, disk, gpu, status)):
             raise ValueError("Attach an overview or individual sections, not both")
@@ -15,6 +15,7 @@ class MonitorController(QObject):
         self.system, self.cpu, self.memory = system, cpu, memory
         self.disk, self.gpu, self.status = disk, gpu, status
         self.history = history
+        self.clock = clock
         self.theme_provider = theme_provider
         core.runtime_changed.connect(self.apply_runtime)
         core.language_changed.connect(self.retranslate)
@@ -68,3 +69,5 @@ class MonitorController(QObject):
                 panel.apply_theme(theme)
         if self.history is not None:
             self.history.apply_theme(theme)
+        if self.clock is not None:
+            self.clock.apply_theme(theme)

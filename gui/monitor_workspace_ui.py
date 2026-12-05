@@ -40,6 +40,7 @@ class WorkspaceUI(QWidget):
         if core is not None:
             self.controller = MonitorController(core, self, overview=self.overview_ui,
                                                 history=self.preview_ui.history,
+                                                clock=self.preview_ui.clock_widget,
                                                 theme_provider=theme_provider)
 
     def refresh_style(self):

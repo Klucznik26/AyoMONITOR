@@ -1,6 +1,9 @@
-from PySide6.QtCore import QSize, QTime, QTimer, Qt
-from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
+from PySide6.QtCore import QRectF, QSize, QTime, QTimer, Qt
+from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPalette, QPen
 from PySide6.QtWidgets import QSizePolicy, QWidget
+
+
+from gui.monitor_cpu_grid_ui import _color
 
 
 class SevenSegmentClock(QWidget):
@@ -20,9 +23,7 @@ class SevenSegmentClock(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._time_text = ""
-        self._active = QColor(186, 18, 54)
-        self._glow = QColor(255, 92, 120, 95)
-        self._inactive = QColor(72, 12, 24, 125)
+        self._theme = {}
         self.setMinimumSize(210, 96)
         self.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         self.setAttribute(Qt.WA_TranslucentBackground)
@@ -33,6 +34,36 @@ class SevenSegmentClock(QWidget):
         self._timer.timeout.connect(self._update_time)
         self._update_time()
         self._timer.start()
+
+    def apply_theme(self, theme):
+        self._theme = dict(theme or {})
+        self.update()
+
+    def _segment_colors(self):
+        background = _color(self._theme.get("bg_panel", ""), self.palette(),
+                            QPalette.ColorRole.Window)
+        # Keep neutral metallic digits, without inheriting the theme accent.
+        if background.lightnessF() > 0.55:
+            return ("#64737D", "#44535E", "#303D47",
+                    QColor(45, 59, 70, 19), QColor(65, 78, 89, 15))
+        return ("#EFF5F7", "#C6D3DB", "#98ABB7",
+                QColor(203, 218, 227, 19), QColor(208, 229, 241, 23))
+
+    def _paint_segment(self, painter, path, enabled, colors):
+        top, middle, bottom, inactive, glow = colors
+        if not enabled:
+            painter.fillPath(path, inactive)
+            return
+        bounds = path.boundingRect()
+        gradient = QLinearGradient(bounds.topLeft(), bounds.bottomLeft())
+        gradient.setColorAt(0, QColor(top))
+        gradient.setColorAt(0.45, QColor(middle))
+        gradient.setColorAt(1, QColor(bottom))
+        painter.strokePath(path, QPen(glow, 1.8, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+        painter.fillPath(path, gradient)
+        # Round the bevel's tiny corners without losing the seven-segment form.
+        painter.strokePath(path, QPen(QColor(middle), 0.45, Qt.SolidLine,
+                                      Qt.RoundCap, Qt.RoundJoin))
 
     def _update_time(self):
         self._time_text = QTime.currentTime().toString("HH:mm")
@@ -66,38 +97,36 @@ class SevenSegmentClock(QWidget):
                 x += digit_width + gap
 
     def _draw_digit(self, painter, x, y, width, height, char):
-        thickness = max(6.0, min(width, height) * 0.11)
+        thickness = max(3.2, min(width, height) * 0.115)
         segments = self.DIGITS.get(char, self.DIGITS["0"])
         paths = self._segment_paths(x, y, width, height, thickness)
+        colors = self._segment_colors()
         for enabled, path in zip(segments, paths):
-            color = self._active if enabled else self._inactive
-            if enabled:
-                glow_pen = QPen(self._glow, thickness * 0.55, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin)
-                painter.strokePath(path, glow_pen)
-            painter.fillPath(path, color)
+            self._paint_segment(painter, path, enabled, colors)
 
     def _draw_colon(self, painter, x, y, width, height):
-        radius = max(3.0, width * 0.28)
+        radius = max(2.0, width * 0.20)
         cx = x + width / 2
-        top = y + height * 0.34
-        bottom = y + height * 0.66
-        painter.setPen(Qt.NoPen)
-        painter.setBrush(self._active)
-        painter.drawEllipse(int(cx - radius), int(top - radius), int(radius * 2), int(radius * 2))
-        painter.drawEllipse(int(cx - radius), int(bottom - radius), int(radius * 2), int(radius * 2))
+        colors = self._segment_colors()
+        for cy in (y + height * 0.34, y + height * 0.66):
+            dot = QPainterPath()
+            dot.addEllipse(QRectF(cx - radius, cy - radius, radius * 2, radius * 2))
+            self._paint_segment(painter, dot, True, colors)
 
     def _segment_paths(self, x, y, width, height, thickness):
-        inset = thickness * 0.75
+        inset = thickness + 1.5
         middle_y = y + height / 2
         horiz_len = width - 2 * inset
-        vert_len = (height - 3 * inset) / 2
+        upper_y = y + inset
+        lower_y = middle_y + thickness / 2 + 1.5
+        vert_len = middle_y - thickness / 2 - 1.5 - upper_y
         return (
             self._horizontal_segment(x + inset, y, horiz_len, thickness),
-            self._vertical_segment(x + width - thickness, y + inset, thickness, vert_len),
-            self._vertical_segment(x + width - thickness, middle_y + inset / 2, thickness, vert_len),
+            self._vertical_segment(x + width - thickness, upper_y, thickness, vert_len),
+            self._vertical_segment(x + width - thickness, lower_y, thickness, vert_len),
             self._horizontal_segment(x + inset, y + height - thickness, horiz_len, thickness),
-            self._vertical_segment(x, middle_y + inset / 2, thickness, vert_len),
-            self._vertical_segment(x, y + inset, thickness, vert_len),
+            self._vertical_segment(x, lower_y, thickness, vert_len),
+            self._vertical_segment(x, upper_y, thickness, vert_len),
             self._horizontal_segment(x + inset, middle_y - thickness / 2, horiz_len, thickness),
         )
 
