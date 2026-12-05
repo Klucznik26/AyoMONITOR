@@ -120,6 +120,7 @@ class MainUI(QMainWindow):
             self.strings,
             self.session_logic.get_language_options(),
             self,
+            current_language=self.session_logic.current_language,
         )
         if dialog.exec() and dialog.selected_language:
             self.session_logic.set_language(dialog.selected_language)

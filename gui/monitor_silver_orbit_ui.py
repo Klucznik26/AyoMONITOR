@@ -121,7 +121,8 @@ class SilverOrbitController(QObject):
 
     @staticmethod
     def _eligible(widget):
-        return isinstance(widget, QPushButton) and bool(widget.property("monitorSidebarOrbit"))
+        return isinstance(widget, QPushButton) and bool(
+            widget.property("monitorSidebarOrbit") or widget.property("monitorLanguageOrbit"))
 
     def _stop(self):
         self._timer.stop()
