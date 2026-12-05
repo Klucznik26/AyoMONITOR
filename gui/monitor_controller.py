@@ -59,8 +59,12 @@ class MonitorController(QObject):
                  else ThemeSelectorLogic.get_theme(self.core.current_theme))
         if self.overview is not None:
             self.overview.hero.apply_theme(theme)
-        cpu = self.overview.cpu_section if self.overview is not None else self.cpu
-        if cpu is not None:
-            cpu.apply_theme(theme)
+            panels = (self.overview.cpu_section, self.overview.mem_section,
+                      self.overview.disk_section, self.overview.gpu_section)
+        else:
+            panels = (self.cpu, self.memory, self.disk, self.gpu)
+        for panel in panels:
+            if panel is not None:
+                panel.apply_theme(theme)
         if self.history is not None:
             self.history.apply_theme(theme)

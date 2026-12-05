@@ -5,13 +5,13 @@ from PySide6.QtWidgets import (
     QGroupBox,
     QHBoxLayout,
     QLabel,
-    QProgressBar,
     QVBoxLayout,
     QWidget,
 )
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtCore import Qt
 from gui.monitor_cpu_grid_ui import CpuGridUI
+from gui.monitor_usage_bar_ui import UsageBarUI
 
 
 class SystemInfoSection(QGroupBox):
@@ -72,16 +72,20 @@ class MemorySection(QGroupBox):
         super().__init__(strings.get("ram_swap", "RAM / SWAP"))
         self.layout = QFormLayout(self)
         self.layout.setVerticalSpacing(2)
-        self.ram_usage_bar = QProgressBar()
+        self.ram_usage_bar = UsageBarUI()
         self.ram_usage_bar.setRange(0, 100)
         self.ram_usage_bar.setTextVisible(True)
         self.ram_usage_bar.setFixedHeight(14)
-        self.swap_usage_bar = QProgressBar()
+        self.swap_usage_bar = UsageBarUI()
         self.swap_usage_bar.setRange(0, 100)
         self.swap_usage_bar.setTextVisible(True)
         self.swap_usage_bar.setFixedHeight(14)
         self.layout.addRow(f"{strings.get('ram', 'RAM')}:", self.ram_usage_bar)
         self.layout.addRow(f"{strings.get('swap', 'SWAP')}:", self.swap_usage_bar)
+
+    def apply_theme(self, theme):
+        self.ram_usage_bar.apply_theme(theme)
+        self.swap_usage_bar.apply_theme(theme)
 
     def update_texts(self, strings):
         self.setTitle(strings.get("ram_swap", "RAM / SWAP"))
@@ -106,11 +110,14 @@ class DiskSection(QGroupBox):
         super().__init__(strings.get("disk", "Dysk (/)"))
         self.layout = QFormLayout(self)
         self.layout.setVerticalSpacing(2)
-        self.disk_usage_bar = QProgressBar()
+        self.disk_usage_bar = UsageBarUI()
         self.disk_usage_bar.setRange(0, 100)
         self.disk_usage_bar.setTextVisible(True)
         self.disk_usage_bar.setFixedHeight(14)
         self.layout.addRow(f"{strings.get('disk_used', 'Zajęte')}:", self.disk_usage_bar)
+
+    def apply_theme(self, theme):
+        self.disk_usage_bar.apply_theme(theme)
 
     def update_texts(self, strings):
         self.setTitle(strings.get("disk", "Dysk (/)"))
@@ -139,17 +146,22 @@ class GpuSection(QGroupBox):
             self.layout.addRow(self.lbl_gpu_not_found)
 
     def _add_gpu_widget(self, name, strings):
-        gpu_bar = QProgressBar()
+        gpu_bar = UsageBarUI()
         gpu_bar.setRange(0, 100)
         gpu_bar.setTextVisible(True)
         gpu_bar.setFixedHeight(14)
-        vram_bar = QProgressBar()
+        vram_bar = UsageBarUI()
         vram_bar.setRange(0, 100)
         vram_bar.setTextVisible(True)
         vram_bar.setFixedHeight(14)
         self.layout.addRow(name, gpu_bar)
         self.layout.addRow(f"{strings.get('gpu_vram', 'VRAM')}:", vram_bar)
         self.gpu_widgets.append({"gpu_bar": gpu_bar, "vram_bar": vram_bar})
+
+    def apply_theme(self, theme):
+        for widget in self.gpu_widgets:
+            widget['gpu_bar'].apply_theme(theme)
+            widget['vram_bar'].apply_theme(theme)
 
     def update_texts(self, strings):
         self.setTitle(strings.get("gpu", "GPU"))

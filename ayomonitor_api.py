@@ -11,6 +11,8 @@ from gui.monitor_clock_widgets import SevenSegmentClock
 from gui.monitor_signature_ui import SignatureUI
 from gui.monitor_settings_ui import SettingsUI
 from gui.monitor_overview_ui import OverviewUI
+from gui.monitor_usage_bar_ui import UsageBarUI
+from gui.monitor_system_header_ui import SystemHeaderUI
 
 API_VERSION = 1
 
@@ -18,4 +20,4 @@ __all__ = ["API_VERSION", "MonitorCore", "MonitorHistory", "MonitorController",
            "MonitorWorkspace", "StaticMonitorView", "RuntimeMonitorView", "PillowStatusView",
            "SystemInfoSection", "CpuSection", "MemorySection", "DiskSection", "GpuSection",
            "PillowStatusSection", "HistoryUI", "SevenSegmentClock", "SignatureUI",
-           "SettingsUI", "OverviewUI"]
+           "SettingsUI", "OverviewUI", "UsageBarUI", "SystemHeaderUI"]
