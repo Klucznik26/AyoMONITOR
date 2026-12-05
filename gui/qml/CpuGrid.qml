@@ -6,7 +6,7 @@ Item {
     property var colors: ({
         background: "#121917", tile: "#161d1a", border: "#25332d",
         text: "#cfe8dc", muted: "#7faf9d", accent: "#04e38a",
-        track: Qt.rgba(0.81, 0.91, 0.86, 0.20),
+        track: Qt.rgba(0.81, 0.91, 0.86, 0.165),
         loadLow: "#39e69d", loadMedium: "#ffc05a", loadHigh: "#ff6469"
     })
 

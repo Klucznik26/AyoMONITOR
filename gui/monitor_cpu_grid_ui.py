@@ -37,7 +37,7 @@ def theme_colors(theme, palette):
     colors = {key: _color(theme.get(source, ""), palette, role)
               for key, (source, role) in keys.items()}
     track = QColor(colors["text"])
-    track.setAlpha(55)
+    track.setAlpha(42)
     colors["track"] = track
     # Keep distinct load bands in every theme, including orange-accent themes.
     light = colors["tile"].lightnessF() > 0.55
