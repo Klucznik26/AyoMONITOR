@@ -18,7 +18,7 @@ Item {
         clip: true
         model: cpuModel
         property int columns: Math.max(1, Math.min(Math.ceil(Math.max(1, count) / 2),
-                                                   Math.floor(width / 58)))
+                                                   Math.floor(width / cpuModel.minimumCellWidth)))
         cellWidth: Math.max(1, Math.floor(width / columns))
         cellHeight: Math.max(70, Math.min(90, Math.floor(height / 2)))
         boundsBehavior: Flickable.StopAtBounds
@@ -28,18 +28,11 @@ Item {
         delegate: Item {
             id: tile
             required property string cpuLabel
-            required property string coreLabel
             required property int usage
+            required property var threadUsages
             required property string tooltipText
             width: grid.cellWidth
             height: grid.cellHeight
-            readonly property color loadColor: usage >= 85 ? root.colors.loadHigh :
-                                                 usage >= 50 ? root.colors.loadMedium :
-                                                 root.colors.loadLow
-            property real displayedUsage: Math.max(0, usage)
-            Behavior on displayedUsage {
-                NumberAnimation { duration: 240; easing.type: Easing.OutCubic }
-            }
 
             Rectangle {
                 id: card
@@ -52,6 +45,7 @@ Item {
                               tile.usage >= 85 ? root.colors.loadHigh : root.colors.border
 
                 Text {
+                    id: label
                     anchors.top: parent.top
                     anchors.topMargin: 3
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -61,94 +55,106 @@ Item {
                     color: root.colors.text
                 }
 
-                Item {
-                    id: dial
-                    anchors.centerIn: parent
-                    width: Math.max(1, Math.min(parent.width - 8, parent.height - 30, 60))
-                    height: width
-                    readonly property real arcRadius: Math.max(1, width / 2 - 4)
-
-                    Shape {
-                        anchors.fill: parent
-                        ShapePath {
-                            strokeColor: root.colors.track
-                            strokeWidth: 3.5
-                            capStyle: ShapePath.RoundCap
-                            fillColor: "transparent"
-                            PathAngleArc {
-                                centerX: dial.width / 2
-                                centerY: dial.height / 2
-                                radiusX: dial.arcRadius
-                                radiusY: dial.arcRadius
-                                startAngle: 135
-                                sweepAngle: 270
-                            }
-                        }
-                    }
-
-                    // A restrained halo, only while the CPU is heavily loaded.
-                    // Ordinary updates use geometry, not full-frame blur effects.
-                    Shape {
-                        anchors.fill: parent
-                        visible: tile.usage >= 85
-                        opacity: 0.22
-                        ShapePath {
-                            strokeColor: tile.loadColor
-                            strokeWidth: 7
-                            capStyle: ShapePath.RoundCap
-                            fillColor: "transparent"
-                            PathAngleArc {
-                                centerX: dial.width / 2
-                                centerY: dial.height / 2
-                                radiusX: dial.arcRadius
-                                radiusY: dial.arcRadius
-                                startAngle: 135
-                                sweepAngle: 270 * tile.displayedUsage / 100
-                            }
-                        }
-                    }
-
-                    Shape {
-                        anchors.fill: parent
-                        visible: tile.usage >= 0 && tile.displayedUsage > 0
-                        ShapePath {
-                            strokeColor: tile.loadColor
-                            strokeWidth: 4
-                            capStyle: ShapePath.RoundCap
-                            fillColor: "transparent"
-                            PathAngleArc {
-                                centerX: dial.width / 2
-                                centerY: dial.height / 2
-                                radiusX: dial.arcRadius
-                                radiusY: dial.arcRadius
-                                startAngle: 135
-                                sweepAngle: 270 * tile.displayedUsage / 100
-                            }
-                        }
-                    }
-
-                    Text {
-                        anchors.centerIn: parent
-                        width: Math.max(1, parent.width - 12)
-                        height: Math.max(1, parent.height - 12)
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        text: tile.usage < 0 ? "—" : tile.usage + "%"
-                        color: root.colors.text
-                        font.pixelSize: Math.min(17, Math.max(11, Math.round(dial.width * 0.31)))
-                        fontSizeMode: Text.Fit
-                        minimumPixelSize: 8
-                        font.bold: true
-                    }
-                }
-
                 Text {
+                    id: value
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 3
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: tile.coreLabel
-                    font.pixelSize: 10
-                    color: root.colors.muted
+                    text: tile.usage < 0 ? "—" : tile.usage + "%"
+                    color: root.colors.text
+                    font.pixelSize: 12
+                    font.bold: true
+                }
+
+                Row {
+                    id: meters
+                    anchors.top: label.bottom
+                    anchors.topMargin: 3
+                    anchors.bottom: value.top
+                    anchors.bottomMargin: 3
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: Math.min(Math.max(1, card.width - 10),
+                                    Math.max(1, tile.threadUsages.length) * 32)
+                    spacing: 2
+                    Repeater {
+                        model: tile.threadUsages.length
+                        delegate: Item {
+                            id: meter
+                            required property int index
+                            property real load: tile.threadUsages[index] === undefined ? -1 : tile.threadUsages[index]
+                            width: Math.max(1, (meters.width - meters.spacing *
+                                               (tile.threadUsages.length - 1)) /
+                                               Math.max(1, tile.threadUsages.length))
+                            height: meters.height
+                            readonly property real pitch: height / 10
+                            readonly property int full: Math.floor(Math.max(0, load) / 10)
+                            readonly property real fraction: Math.max(0, load) / 10 - full
+
+                            function chevron(i) {
+                                const y = height - (i + 1) * pitch
+                                const x = width / 2
+                                const tip = pitch * 0.08
+                                const side = pitch * 0.48
+                                const thickness = pitch * 0.32
+                                return "M 0 " + (y + side) + " L " + x + " " + (y + tip) +
+                                    " L " + width + " " + (y + side) +
+                                    " L " + width + " " + (y + side + thickness) +
+                                    " L " + x + " " + (y + tip + thickness) +
+                                    " L 0 " + (y + side + thickness) + " Z "
+                            }
+
+                            function band(first, last) {
+                                let result = ""
+                                for (let i = first; i < Math.min(10, last); ++i)
+                                    result += chevron(i)
+                                return result
+                            }
+
+                            Shape {
+                                anchors.fill: parent
+                                visible: meter.load >= 0
+                                ShapePath {
+                                    strokeWidth: -1
+                                    fillColor: root.colors.track
+                                    PathSvg { path: meter.band(0, 10) }
+                                }
+                                ShapePath {
+                                    strokeWidth: -1
+                                    fillColor: root.colors.loadLow
+                                    PathSvg { path: meter.band(0, Math.min(5, meter.full)) }
+                                }
+                                ShapePath {
+                                    strokeWidth: -1
+                                    fillColor: root.colors.loadMedium
+                                    PathSvg { path: meter.band(5, Math.min(8, meter.full)) }
+                                }
+                                ShapePath {
+                                    strokeWidth: -1
+                                    fillColor: root.colors.loadHigh
+                                    PathSvg { path: meter.band(8, meter.full) }
+                                }
+                                ShapePath {
+                                    strokeWidth: -1
+                                    fillColor: {
+                                        let c = meter.full < 5 ? root.colors.loadLow :
+                                                meter.full < 8 ? root.colors.loadMedium : root.colors.loadHigh
+                                        return Qt.rgba(c.r, c.g, c.b, meter.fraction)
+                                    }
+                                    PathSvg {
+                                        path: meter.full < 10 && meter.fraction > 0 ?
+                                              meter.chevron(meter.full) : ""
+                                    }
+                                }
+                            }
+                            Text {
+                                anchors.centerIn: parent
+                                visible: meter.load < 0
+                                text: "—"
+                                color: root.colors.muted
+                                font.pixelSize: 10
+                            }
+                        }
+                    }
                 }
 
                 HoverHandler { id: hover }

@@ -64,6 +64,34 @@ class CpuGridTests(unittest.TestCase):
         self.assertEqual([model.data(model.index(i, 0), model.UsageRole)
                           for i in range(20)], list(range(20)))
 
+    @staticmethod
+    def hybrid_info():
+        return {"physical_cores": 14, "logical_cores": 20, "topology": [
+            {"cpu_id": i, "core": i % 6 + 1 if i < 12 else i - 5,
+             "thread": 1 if i < 6 or i >= 12 else 2}
+            for i in range(20)]}
+
+    def test_hybrid_groups_keep_independent_thread_loads(self):
+        model = CpuGridModel(self.hybrid_info(), {})
+        self.assertEqual(model.rowCount(), 14)
+        model.update_usage([0, 100, 70], [0, 6, 12])
+        self.assertEqual(model.data(model.index(0, 0), model.ThreadUsagesRole), [0, 100])
+        self.assertEqual(model.data(model.index(0, 0), model.UsageRole), 50)
+        self.assertEqual(model.data(model.index(6, 0), model.ThreadUsagesRole), [70])
+        self.assertEqual(model.data(model.index(6, 0), model.UsageRole), 70)
+        model.update_usage([90, -1], [6, 0])
+        self.assertEqual(model.data(model.index(0, 0), model.ThreadUsagesRole), [-1, 90])
+        self.assertEqual(model.data(model.index(0, 0), model.UsageRole), -1)
+
+    def test_many_threads_per_core(self):
+        model = CpuGridModel({"logical_cores": 8, "topology": [
+            {"cpu_id": i, "core": 1, "thread": i+1} for i in range(8)]}, {})
+        model.update_usage([10, 20, 30, 40, 50, 60, 70, 80])
+        self.assertEqual(model.rowCount(), 1)
+        self.assertEqual(model.data(model.index(0, 0), model.ThreadUsagesRole),
+                         [10, 20, 30, 40, 50, 60, 70, 80])
+        self.assertGreaterEqual(model.minimumCellWidth, 108)
+
     def test_sparse_ids_and_missing_samples(self):
         model = CpuGridModel({"logical_cores": 3, "topology": [
             {"cpu_id": n, "core": None, "thread": None} for n in (0, 3, 7)]}, {})
@@ -88,7 +116,7 @@ class CpuGridTests(unittest.TestCase):
 
     def test_widget_fallback_and_theme_updates(self):
         with patch.dict(os.environ, {"AYOMONITOR_QTQUICK": "0"}):
-            widget = CpuGridUI({"physical_cores": 14, "logical_cores": 20},
+            widget = CpuGridUI(self.hybrid_info(),
                                SettingsLogic.load_strings("pl"))
             try:
                 self.assertEqual(widget.backend, "widgets")
@@ -98,7 +126,7 @@ class CpuGridTests(unittest.TestCase):
                 widget.update_stats(([0, 49, 50, 84, 85, 100, -1] * 3)[:20])
                 for theme in ThemeSelectorLogic.get_theme_codes():
                     widget.apply_theme(ThemeSelectorLogic.get_theme(theme))
-                self.assertEqual(widget.model.rowCount(), 20)
+                self.assertEqual(widget.model.rowCount(), 14)
                 self.assertGreaterEqual(widget.fallback.gridSize().width(), 58)
                 self.assertFalse(widget.grab().isNull())
             finally:
@@ -106,8 +134,8 @@ class CpuGridTests(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get("AYOMONITOR_QTQUICK") == "1",
                          "explicit Qt Quick integration run")
-    def test_qtquick_grid_loads_and_displays_all_threads(self):
-        widget = CpuGridUI({"physical_cores": 14, "logical_cores": 20},
+    def test_qtquick_grid_loads_and_displays_all_cores(self):
+        widget = CpuGridUI(self.hybrid_info(),
                            SettingsLogic.load_strings("pl"))
         try:
             self.assertEqual(widget.backend, "qtquick")
@@ -122,8 +150,8 @@ class CpuGridTests(unittest.TestCase):
             from PySide6.QtCore import QObject
             grid = root.findChild(QObject, "cpuGrid")
             self.assertIsNotNone(grid)
-            self.assertEqual(grid.property("count"), 20)
-            self.assertEqual(grid.property("columns"), 10)
+            self.assertEqual(grid.property("count"), 14)
+            self.assertEqual(grid.property("columns"), 7)
             self.assertFalse(widget.quick.grabFramebuffer().isNull())
         finally:
             widget.close()

@@ -3,8 +3,8 @@ import logging
 import os
 import re
 
-from PySide6.QtCore import QSize, Qt, QUrl, QRectF
-from PySide6.QtGui import QColor, QPalette, QPainter, QPen
+from PySide6.QtCore import QSize, Qt, QUrl, QRectF, QPointF
+from PySide6.QtGui import QColor, QPalette, QPainter, QPen, QPolygonF
 from PySide6.QtWidgets import (QApplication, QListView, QStyledItemDelegate,
                                QVBoxLayout, QWidget, QSizePolicy)
 
@@ -74,42 +74,44 @@ class CpuTileDelegate(QStyledItemDelegate):
         painter.drawText(QRectF(r.x(), r.y()+3, r.width(), 12), Qt.AlignCenter,
                          index.data(CpuGridModel.CpuRole))
 
-        size = max(1.0, min(r.width()-8, r.height()-30, 60))
-        dial = QRectF(r.center().x()-size/2, r.center().y()-size/2, size, size)
-        arc = dial.adjusted(4, 4, -4, -4)
-
-        def draw_arc(color, width, span):
-            pen = QPen(color)
-            pen.setWidthF(width)
-            pen.setCapStyle(Qt.RoundCap)
-            painter.setPen(pen)
-            painter.drawArc(arc, -135 * 16, -round(span * 16))
-
-        draw_arc(c["track"], 3.5, 270)
-        if usage > 0:
-            accent = load_color(usage, c)
-            if usage >= 85:
-                halo = QColor(accent)
-                halo.setAlpha(56)
-                draw_arc(halo, 7, 270 * usage / 100)
-            draw_arc(accent, 4, 270 * usage / 100)
+        loads = index.data(CpuGridModel.ThreadUsagesRole)
+        if loads:
+            meter_width = min(max(1.0, r.width()-10), len(loads)*32)
+            gap = 2
+            column = max(1.0, (meter_width-gap*(len(loads)-1))/len(loads))
+            left = r.center().x()-meter_width/2
+            top = r.y()+18
+            height = max(1.0, r.height()-36)
+            pitch = height/10
+            for n, load in enumerate(loads):
+                x = left+n*(column+gap)
+                if load < 0:
+                    painter.setPen(c["muted"])
+                    painter.drawText(QRectF(x, top, column, height), Qt.AlignCenter, "—")
+                    continue
+                painter.setPen(Qt.NoPen)
+                for j in range(10):
+                    y = top+height-(j+1)*pitch
+                    tip, side, thick = pitch*.08, pitch*.48, pitch*.32
+                    polygon = QPolygonF([
+                        QPointF(x, y+side), QPointF(x+column/2, y+tip),
+                        QPointF(x+column, y+side), QPointF(x+column, y+side+thick),
+                        QPointF(x+column/2, y+tip+thick), QPointF(x, y+side+thick)])
+                    painter.setBrush(c["track"])
+                    painter.drawPolygon(polygon)
+                    fraction = max(0, min(1, load/10-j))
+                    if fraction:
+                        color = QColor(c["loadLow" if j < 5 else "loadMedium" if j < 8 else "loadHigh"])
+                        color.setAlphaF(fraction)
+                        painter.setBrush(color)
+                        painter.drawPolygon(polygon)
 
         value = f"{usage}%" if usage >= 0 else "—"
-        font.setPixelSize(min(17, max(11, round(size * 0.31))))
+        font.setPixelSize(12)
         font.setBold(True)
         painter.setFont(font)
-        while font.pixelSize() > 8 and painter.fontMetrics().horizontalAdvance(value) > size-12:
-            font.setPixelSize(font.pixelSize()-1)
-            painter.setFont(font)
         painter.setPen(c["text"])
-        painter.drawText(dial, Qt.AlignCenter, value)
-
-        font.setPixelSize(10)
-        font.setBold(False)
-        painter.setFont(font)
-        painter.setPen(c["muted"])
-        painter.drawText(QRectF(r.x(), r.bottom()-15, r.width(), 12), Qt.AlignCenter,
-                         index.data(CpuGridModel.CoreRole))
+        painter.drawText(QRectF(r.x(), r.bottom()-17, r.width(), 14), Qt.AlignCenter, value)
         painter.restore()
 
 
@@ -132,7 +134,7 @@ class CpuWidgetGrid(QListView):
     def resizeEvent(self, event):
         super().resizeEvent(event)
         width = self.viewport().width()
-        columns = grid_columns(self.model().rowCount(), width)
+        columns = grid_columns(self.model().rowCount(), width, self.model().minimumCellWidth)
         self.setGridSize(QSize(max(1, width // columns),
                                max(70, min(90, self.viewport().height() // 2))))
 
