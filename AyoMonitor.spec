@@ -16,6 +16,8 @@ hiddenimports = [
     "creative",
     "relax",
     "arctic",
+    "themes.emerald",
+    "ayomonitor_api",
 ]
 
 a = Analysis(

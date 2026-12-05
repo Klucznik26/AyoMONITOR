@@ -6,16 +6,20 @@ from core.monitor_settings_logic import SettingsLogic
 
 class RuntimeWorker(QObject):
     runtime_ready = Signal(object)
+    sample_failed = Signal(str)
 
-    def __init__(self, language=None):
+    def __init__(self, language=None, *, logic=None):
         super().__init__()
-        self.logic = MainLogic()
+        self.logic = logic if logic is not None else MainLogic()
         if language:
             self.update_language(language)
 
     @Slot()
     def sample(self):
-        self.runtime_ready.emit(self.logic.get_runtime_view())
+        try:
+            self.runtime_ready.emit(self.logic.get_runtime_view())
+        except Exception as exc:
+            self.sample_failed.emit(str(exc))
 
     @Slot(str)
     def update_language(self, lang_code):

@@ -144,6 +144,13 @@ class HistoryUI(QWidget):
             self.fallback.colors = self.colors
             self.fallback.update()
 
+    def set_history(self, history):
+        self.history = history
+        self._refresh()
+
+    def refresh_history(self):
+        self._refresh()
+
     def update_stats(self, view, gpu_mode):
         self.history.append(view, gpu_mode)
         self._refresh()
