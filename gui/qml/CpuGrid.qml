@@ -10,6 +10,7 @@ Item {
 
     GridView {
         id: grid
+        objectName: "cpuGrid"
         anchors.fill: parent
         clip: true
         model: cpuModel

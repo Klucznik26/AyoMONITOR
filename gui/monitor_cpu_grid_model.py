@@ -53,7 +53,7 @@ class CpuGridModel(QAbstractListModel):
     def update_texts(self, strings):
         self.strings = strings
         if self.rows:
-            self.dataChanged.emit(self.index(0), self.index(len(self.rows) - 1),
+            self.dataChanged.emit(self.index(0, 0), self.index(len(self.rows) - 1, 0),
                                   [self.TipRole, int(Qt.ItemDataRole.ToolTipRole)])
 
     def update_usage(self, percents, cpu_ids=None):
@@ -68,5 +68,5 @@ class CpuGridModel(QAbstractListModel):
                 value = -1
             if value != row["usage"]:
                 row["usage"] = value
-                index = self.index(i)
+                index = self.index(i, 0)
                 self.dataChanged.emit(index, index, [self.UsageRole])
