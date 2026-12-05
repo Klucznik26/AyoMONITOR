@@ -34,8 +34,22 @@ def theme_colors(theme, palette):
             "text": ("text", QPalette.Text),
             "muted": ("text_muted", QPalette.Text),
             "accent": ("accent", QPalette.Highlight)}
-    return {key: _color(theme.get(source, ""), palette, role)
-            for key, (source, role) in keys.items()}
+    colors = {key: _color(theme.get(source, ""), palette, role)
+              for key, (source, role) in keys.items()}
+    track = QColor(colors["text"])
+    track.setAlpha(55)
+    colors["track"] = track
+    # Keep distinct load bands in every theme, including orange-accent themes.
+    light = colors["tile"].lightnessF() > 0.55
+    colors["loadLow"] = QColor("#087a4d" if light else "#39e69d")
+    colors["loadMedium"] = QColor("#a65c00" if light else "#ffc05a")
+    colors["loadHigh"] = QColor("#c52836" if light else "#ff6469")
+    return colors
+
+
+def load_color(usage, colors):
+    return colors["loadHigh" if usage >= 85 else
+                  "loadMedium" if usage >= 50 else "loadLow"]
 
 
 class CpuTileDelegate(QStyledItemDelegate):
@@ -48,35 +62,54 @@ class CpuTileDelegate(QStyledItemDelegate):
         painter.setRenderHint(QPainter.Antialiasing)
         r = QRectF(option.rect).adjusted(2, 2, -2, -2)
         c = self.colors
-        painter.setPen(QPen(c["border"], 1))
-        painter.setBrush(c["tile"])
-        painter.drawRoundedRect(r, 7, 7)
         usage = index.data(CpuGridModel.UsageRole)
-        painter.setPen(c["text"])
+        painter.setPen(QPen(c["loadHigh"] if usage >= 85 else c["border"], 1))
+        painter.setBrush(c["tile"])
+        painter.drawRoundedRect(r, 8, 8)
         font = painter.font()
         font.setPixelSize(10)
-        font.setBold(False)
-        painter.setFont(font)
-        painter.drawText(QRectF(r.x(), r.y()+4, r.width(), 14), Qt.AlignCenter,
-                         index.data(CpuGridModel.CpuRole))
-        painter.setPen(c["muted"])
-        painter.drawText(QRectF(r.x(), r.y()+18, r.width(), 13), Qt.AlignCenter,
-                         index.data(CpuGridModel.CoreRole))
-        font.setPixelSize(15)
         font.setBold(True)
         painter.setFont(font)
         painter.setPen(c["text"])
-        painter.drawText(QRectF(r.x(), r.y()+31, r.width(), 22), Qt.AlignCenter,
-                         f"{usage}%" if usage >= 0 else "—")
-        bar = QRectF(r.x()+6, r.bottom()-10, max(0, r.width()-12), 5)
-        painter.setPen(Qt.NoPen)
-        painter.setBrush(c["border"])
-        painter.drawRoundedRect(bar, 2.5, 2.5)
+        painter.drawText(QRectF(r.x(), r.y()+3, r.width(), 12), Qt.AlignCenter,
+                         index.data(CpuGridModel.CpuRole))
+
+        size = max(1.0, min(r.width()-8, r.height()-30, 60))
+        dial = QRectF(r.center().x()-size/2, r.center().y()-size/2, size, size)
+        arc = dial.adjusted(4, 4, -4, -4)
+
+        def draw_arc(color, width, span):
+            pen = QPen(color)
+            pen.setWidthF(width)
+            pen.setCapStyle(Qt.RoundCap)
+            painter.setPen(pen)
+            painter.drawArc(arc, -135 * 16, -round(span * 16))
+
+        draw_arc(c["track"], 3.5, 270)
         if usage > 0:
-            painter.setBrush(QColor("#ef5350") if usage >= 85 else
-                             QColor("#ffa726") if usage >= 50 else c["accent"])
-            bar.setWidth(bar.width() * usage / 100)
-            painter.drawRoundedRect(bar, 2.5, 2.5)
+            accent = load_color(usage, c)
+            if usage >= 85:
+                halo = QColor(accent)
+                halo.setAlpha(56)
+                draw_arc(halo, 7, 270 * usage / 100)
+            draw_arc(accent, 4, 270 * usage / 100)
+
+        value = f"{usage}%" if usage >= 0 else "—"
+        font.setPixelSize(min(17, max(11, round(size * 0.31))))
+        font.setBold(True)
+        painter.setFont(font)
+        while font.pixelSize() > 8 and painter.fontMetrics().horizontalAdvance(value) > size-12:
+            font.setPixelSize(font.pixelSize()-1)
+            painter.setFont(font)
+        painter.setPen(c["text"])
+        painter.drawText(dial, Qt.AlignCenter, value)
+
+        font.setPixelSize(10)
+        font.setBold(False)
+        painter.setFont(font)
+        painter.setPen(c["muted"])
+        painter.drawText(QRectF(r.x(), r.bottom()-15, r.width(), 12), Qt.AlignCenter,
+                         index.data(CpuGridModel.CoreRole))
         painter.restore()
 
 

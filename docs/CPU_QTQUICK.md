@@ -9,7 +9,10 @@ required.
 - Two rows when width permits, with 58 px minimum target cell width; additional
   rows can be scrolled on smaller windows or high-core-count machines.
 - CPU number, actual core/thread grouping (Linux sysfs sibling list), usage
-  percentage, animated load bar. Core numbers are display group numbers, not
+  percentage inside an animated 270-degree telemetry dial. Load is green
+  below 50%, amber at 50–84%, red from 85% with a restrained halo.
+  Color variants suit light and dark themes. No perpetual animation or blur.
+  Qt Widgets draws the same dial without animation. Core numbers are display group numbers, not
   processor performance classes. Unavailable topology stays unknown.
 - Sampling follows /proc/stat CPU order and passes actual sample CPU IDs to the
   model. Missing/mismatched samples show a dash rather than a false zero.

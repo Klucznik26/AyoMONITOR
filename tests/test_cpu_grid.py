@@ -12,7 +12,7 @@ from core.monitor_cpu_topology import read_cpu_ids, read_cpu_topology
 from core.monitor_settings_logic import SettingsLogic
 from core.monitor_theme_selector_logic import ThemeSelectorLogic
 from gui.monitor_cpu_grid_model import CpuGridModel, grid_columns
-from gui.monitor_cpu_grid_ui import CpuGridUI
+from gui.monitor_cpu_grid_ui import CpuGridUI, load_color, theme_colors
 
 
 class CpuTopologyTests(unittest.TestCase):
@@ -74,6 +74,18 @@ class CpuGridTests(unittest.TestCase):
         self.assertTrue(all(model.data(model.index(i, 0), model.UsageRole) == -1
                             for i in range(3)))
 
+    def test_load_bands_across_all_themes(self):
+        for theme in ThemeSelectorLogic.get_theme_codes():
+            colors = theme_colors(ThemeSelectorLogic.get_theme(theme), self.app.palette())
+            self.assertEqual(load_color(0, colors), colors["loadLow"])
+            self.assertEqual(load_color(49, colors), colors["loadLow"])
+            self.assertEqual(load_color(50, colors), colors["loadMedium"])
+            self.assertEqual(load_color(84, colors), colors["loadMedium"])
+            self.assertEqual(load_color(85, colors), colors["loadHigh"])
+            self.assertEqual(load_color(100, colors), colors["loadHigh"])
+            self.assertEqual(len({colors[k].name() for k in
+                                 ("loadLow", "loadMedium", "loadHigh")}), 3)
+
     def test_widget_fallback_and_theme_updates(self):
         with patch.dict(os.environ, {"AYOMONITOR_QTQUICK": "0"}):
             widget = CpuGridUI({"physical_cores": 14, "logical_cores": 20},
@@ -83,11 +95,12 @@ class CpuGridTests(unittest.TestCase):
                 widget.resize(640, 170)
                 widget.show()
                 self.app.processEvents()
-                widget.update_stats([42] * 20)
+                widget.update_stats(([0, 49, 50, 84, 85, 100, -1] * 3)[:20])
                 for theme in ThemeSelectorLogic.get_theme_codes():
                     widget.apply_theme(ThemeSelectorLogic.get_theme(theme))
                 self.assertEqual(widget.model.rowCount(), 20)
                 self.assertGreaterEqual(widget.fallback.gridSize().width(), 58)
+                self.assertFalse(widget.grab().isNull())
             finally:
                 widget.close()
 
@@ -101,7 +114,7 @@ class CpuGridTests(unittest.TestCase):
             widget.resize(640, 170)
             widget.show()
             self.app.processEvents()
-            widget.update_stats([42] * 20)
+            widget.update_stats(([0, 49, 50, 84, 85, 100, 25] * 3)[:20])
             for theme in ThemeSelectorLogic.get_theme_codes():
                 widget.apply_theme(ThemeSelectorLogic.get_theme(theme))
             self.app.processEvents()
