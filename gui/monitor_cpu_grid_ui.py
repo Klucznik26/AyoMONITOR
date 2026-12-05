@@ -4,7 +4,7 @@ import os
 import re
 
 from PySide6.QtCore import QSize, Qt, QUrl, QRectF, QPointF
-from PySide6.QtGui import QColor, QPalette, QPainter, QPen, QPolygonF
+from PySide6.QtGui import QColor, QPalette, QPainter, QPen, QPainterPath
 from PySide6.QtWidgets import (QApplication, QListView, QStyledItemDelegate,
                                QVBoxLayout, QWidget, QSizePolicy)
 
@@ -76,35 +76,44 @@ class CpuTileDelegate(QStyledItemDelegate):
 
         loads = index.data(CpuGridModel.ThreadUsagesRole)
         if loads:
-            meter_width = min(max(1.0, r.width()-10), len(loads)*32)
-            gap = 2
+            meter_width = min(max(1.0, r.width()-10), len(loads)*24)
+            gap = 4
             column = max(1.0, (meter_width-gap*(len(loads)-1))/len(loads))
             left = r.center().x()-meter_width/2
-            top = r.y()+18
-            height = max(1.0, r.height()-36)
-            pitch = height/10
+            top = r.y()+16
+            height = max(1.0, r.height()-32)
+            segments = 8
+            pitch = height/segments
+            line = min(1.35, pitch*.30)
+            rise = pitch*.55
+            inset = min(line/2+.5, column/3)
+
+            def stroke(path, color):
+                pen = QPen(color)
+                pen.setWidthF(line)
+                pen.setCapStyle(Qt.RoundCap)
+                pen.setJoinStyle(Qt.RoundJoin)
+                painter.setPen(pen)
+                painter.setBrush(Qt.NoBrush)
+                painter.drawPath(path)
+
             for n, load in enumerate(loads):
                 x = left+n*(column+gap)
                 if load < 0:
                     painter.setPen(c["muted"])
                     painter.drawText(QRectF(x, top, column, height), Qt.AlignCenter, "—")
                     continue
-                painter.setPen(Qt.NoPen)
-                for j in range(10):
-                    y = top+height-(j+1)*pitch
-                    tip, side, thick = pitch*.08, pitch*.48, pitch*.32
-                    polygon = QPolygonF([
-                        QPointF(x, y+side), QPointF(x+column/2, y+tip),
-                        QPointF(x+column, y+side), QPointF(x+column, y+side+thick),
-                        QPointF(x+column/2, y+tip+thick), QPointF(x, y+side+thick)])
-                    painter.setBrush(c["track"])
-                    painter.drawPolygon(polygon)
-                    fraction = max(0, min(1, load/10-j))
+                for j in range(segments):
+                    y = top+height-(j+.5)*pitch
+                    path = QPainterPath(QPointF(x+inset, y+rise/2))
+                    path.lineTo(x+column/2, y-rise/2)
+                    path.lineTo(x+column-inset, y+rise/2)
+                    stroke(path, c["track"])
+                    fraction = max(0, min(1, load*segments/100-j))
                     if fraction:
-                        color = QColor(c["loadLow" if j < 5 else "loadMedium" if j < 8 else "loadHigh"])
+                        color = QColor(c["loadLow" if j < 4 else "loadMedium" if j < 6 else "loadHigh"])
                         color.setAlphaF(fraction)
-                        painter.setBrush(color)
-                        painter.drawPolygon(polygon)
+                        stroke(path, color)
 
         value = f"{usage}%" if usage >= 0 else "—"
         font.setPixelSize(12)

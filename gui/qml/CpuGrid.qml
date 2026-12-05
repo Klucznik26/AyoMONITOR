@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Shapes
 
 Item {
     id: root
@@ -66,93 +65,75 @@ Item {
                     font.bold: true
                 }
 
-                Row {
+                Canvas {
                     id: meters
                     anchors.top: label.bottom
-                    anchors.topMargin: 3
+                    anchors.topMargin: 1
                     anchors.bottom: value.top
-                    anchors.bottomMargin: 3
+                    anchors.bottomMargin: 1
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: Math.min(Math.max(1, card.width - 10),
-                                    Math.max(1, tile.threadUsages.length) * 32)
-                    spacing: 2
-                    Repeater {
-                        model: tile.threadUsages.length
-                        delegate: Item {
-                            id: meter
-                            required property int index
-                            property real load: tile.threadUsages[index] === undefined ? -1 : tile.threadUsages[index]
-                            width: Math.max(1, (meters.width - meters.spacing *
-                                               (tile.threadUsages.length - 1)) /
-                                               Math.max(1, tile.threadUsages.length))
-                            height: meters.height
-                            readonly property real pitch: height / 10
-                            readonly property int full: Math.floor(Math.max(0, load) / 10)
-                            readonly property real fraction: Math.max(0, load) / 10 - full
-                            readonly property color partialColor: full < 5 ? root.colors.loadLow :
-                                                                  full < 8 ? root.colors.loadMedium : root.colors.loadHigh
+                                    Math.max(1, readings.length) * 24)
+                    property var readings: tile.threadUsages
+                    property var paletteColors: root.colors
+                    antialiasing: true
+                    smooth: true
+                    renderTarget: Canvas.Image
+                    onReadingsChanged: requestPaint()
+                    onPaletteColorsChanged: requestPaint()
+                    onWidthChanged: requestPaint()
+                    onHeightChanged: requestPaint()
+                    onAvailableChanged: if (available) requestPaint()
 
-                            function chevron(i) {
-                                const y = height - (i + 1) * pitch
-                                const x = width / 2
-                                const tip = pitch * 0.08
-                                const side = pitch * 0.48
-                                const thickness = pitch * 0.32
-                                return "M 0 " + (y + side) + " L " + x + " " + (y + tip) +
-                                    " L " + width + " " + (y + side) +
-                                    " L " + width + " " + (y + side + thickness) +
-                                    " L " + x + " " + (y + tip + thickness) +
-                                    " L 0 " + (y + side + thickness) + " Z "
+                    onPaint: {
+                        const ctx = getContext("2d")
+                        ctx.clearRect(0, 0, width, height)
+                        const count = readings.length
+                        if (!count || width < 1 || height < 1)
+                            return
+                        const gap = 4
+                        const column = Math.max(1, (width - gap * (count - 1)) / count)
+                        const segments = 8
+                        const pitch = height / segments
+                        const line = Math.min(1.35, pitch * 0.30)
+                        const rise = pitch * 0.55
+                        const pad = line / 2 + 0.5
+                        ctx.lineWidth = line
+                        ctx.lineJoin = "round"
+                        ctx.lineCap = "round"
+                        for (let n = 0; n < count; ++n) {
+                            const x = n * (column + gap)
+                            const load = readings[n]
+                            if (load < 0) {
+                                ctx.globalAlpha = 1
+                                ctx.fillStyle = paletteColors.muted
+                                ctx.font = "10px sans-serif"
+                                ctx.textAlign = "center"
+                                ctx.textBaseline = "middle"
+                                ctx.fillText("—", x + column / 2, height / 2)
+                                continue
                             }
-
-                            function band(first, last) {
-                                let result = ""
-                                for (let i = first; i < Math.min(10, last); ++i)
-                                    result += chevron(i)
-                                return result
-                            }
-
-                            Shape {
-                                anchors.fill: parent
-                                visible: meter.load >= 0
-                                ShapePath {
-                                    strokeWidth: -1
-                                    fillColor: root.colors.track
-                                    PathSvg { path: meter.band(0, 10) }
+                            for (let j = 0; j < segments; ++j) {
+                                const y = height - (j + 0.5) * pitch
+                                const inset = Math.min(pad, column / 3)
+                                ctx.beginPath()
+                                ctx.moveTo(x + inset, y + rise / 2)
+                                ctx.lineTo(x + column / 2, y - rise / 2)
+                                ctx.lineTo(x + column - inset, y + rise / 2)
+                                ctx.globalAlpha = 1
+                                ctx.strokeStyle = paletteColors.track
+                                ctx.stroke()
+                                const fraction = Math.max(0, Math.min(1, load * segments / 100 - j))
+                                if (fraction > 0) {
+                                    ctx.globalAlpha = fraction
+                                    ctx.strokeStyle = j < 4 ? paletteColors.loadLow :
+                                                      j < 6 ? paletteColors.loadMedium :
+                                                              paletteColors.loadHigh
+                                    ctx.stroke()
                                 }
-                                ShapePath {
-                                    strokeWidth: -1
-                                    fillColor: root.colors.loadLow
-                                    PathSvg { path: meter.band(0, Math.min(5, meter.full)) }
-                                }
-                                ShapePath {
-                                    strokeWidth: -1
-                                    fillColor: root.colors.loadMedium
-                                    PathSvg { path: meter.band(5, Math.min(8, meter.full)) }
-                                }
-                                ShapePath {
-                                    strokeWidth: -1
-                                    fillColor: root.colors.loadHigh
-                                    PathSvg { path: meter.band(8, meter.full) }
-                                }
-                                ShapePath {
-                                    strokeWidth: -1
-                                    fillColor: Qt.rgba(meter.partialColor.r, meter.partialColor.g,
-                                                       meter.partialColor.b, meter.fraction)
-                                    PathSvg {
-                                        path: meter.full < 10 && meter.fraction > 0 ?
-                                              meter.chevron(meter.full) : ""
-                                    }
-                                }
-                            }
-                            Text {
-                                anchors.centerIn: parent
-                                visible: meter.load < 0
-                                text: "—"
-                                color: root.colors.muted
-                                font.pixelSize: 10
                             }
                         }
+                        ctx.globalAlpha = 1
                     }
                 }
 

@@ -2,7 +2,7 @@
 
 The main window remains Qt Widgets (PySide6); the CPU panel embeds a Qt Quick
 GridView. One tile represents a detected physical core, with one column of
-ten chevrons for each logical CPU in its sibling group. On a 14-core / 20-thread
+eight chevrons for each logical CPU in its sibling group. On a 14-core / 20-thread
 hybrid CPU this gives 14 tiles, not 20. The columns have independent readings.
 
 - Two rows when width permits, with a 58 px minimum target cell width that
@@ -10,8 +10,9 @@ hybrid CPU this gives 14 tiles, not 20. The columns have independent readings.
 - The number beneath the chevrons is the arithmetic mean of the logical CPU
   readings, not a measure of physical execution-unit utilization. Hover to
   see every CPU ID and its individual percentage.
-- Green covers the first five segments, amber the next three, red the last
-  two. The last active segment supports fractional opacity. A missing sample
+- Green covers the first four segments, amber the next two, red the last
+  two. Rounded antialiased strokes replace filled polygons; Qt Quick Canvas
+  repaints only on reading, theme or geometry changes. The last active segment supports fractional opacity. A missing sample
   is marked with a dash; if any thread is missing, the core average is unknown.
 - Unknown topology keeps individual logical CPUs, without invented siblings.
   Sampling uses /proc/stat CPU IDs. Static topology is discovered at startup;
