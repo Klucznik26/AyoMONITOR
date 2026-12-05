@@ -70,3 +70,24 @@ class ModularWorkspaceTests(unittest.TestCase):
             self.assertTrue(core.shutdown())
         finally:
             workspace.close()
+
+    def test_default_workspace_horizontal_geometry(self):
+        core = self.make_core()
+        workspace = MonitorWorkspace(core=core)
+        try:
+            layout = workspace.layout()
+            margins = layout.contentsMargins()
+            self.assertEqual((margins.left(), margins.top(),
+                              margins.right(), margins.bottom()), (10, 10, 10, 10))
+            self.assertEqual(layout.spacing(), 10)
+            self.assertEqual(workspace.settings_ui.width(), 60)
+            self.assertEqual(workspace.preview_ui.width(), 270)
+            self.assertEqual(workspace.overview_ui.minimumWidth(), 680)
+            self.assertEqual(margins.left() + margins.right()
+                             + 2 * layout.spacing()
+                             + workspace.settings_ui.minimumWidth()
+                             + workspace.overview_ui.minimumWidth()
+                             + workspace.preview_ui.minimumWidth(), 1050)
+        finally:
+            core.shutdown()
+            workspace.close()
