@@ -8,6 +8,7 @@ from core.monitor_paths import resource_path
 APP_NAME = "AyoMONITOR"
 APP_VERSION = "1.7.1"
 _LANG_CACHE = {}
+_THEME_NAMES = None
 LANGUAGE_OPTIONS = [
     ("pl", "\U0001f1f5\U0001f1f1", "Polski"), ("en", "\U0001f1ec\U0001f1e7", "English"),
     ("uk", "\U0001f1fa\U0001f1e6", "\u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430"), ("uz", "\U0001f1fa\U0001f1ff", "O\u02bbzbekcha"),
@@ -43,6 +44,18 @@ class SettingsLogic:
         return LANGUAGE_OPTIONS
 
     @staticmethod
+    def _theme_names(lang_code):
+        global _THEME_NAMES
+        if _THEME_NAMES is None:
+            try:
+                with open(resource_path("assets", "ayo_theme_names.json"), encoding="utf-8") as file:
+                    _THEME_NAMES = json.load(file)
+            except (OSError, ValueError):
+                _THEME_NAMES = {}
+        return {"theme_emerald": _THEME_NAMES.get("en", {}).get("theme_emerald", "Black & Emerald"),
+                **_THEME_NAMES.get(lang_code, {})}
+
+    @staticmethod
     def load_strings(lang_code):
         if lang_code in _LANG_CACHE:
             return _LANG_CACHE[lang_code]
@@ -55,6 +68,7 @@ class SettingsLogic:
         except Exception as exc:
             print(f"Blad ladowania jezyka {lang_code}: {exc}")
             _LANG_CACHE[lang_code] = {}
+        _LANG_CACHE[lang_code].update(SettingsLogic._theme_names(lang_code))
         return _LANG_CACHE[lang_code]
 
     @staticmethod

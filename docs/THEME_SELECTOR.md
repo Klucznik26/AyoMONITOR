@@ -12,6 +12,7 @@ Existing pre-schema-2 dark selections migrate to emerald once; a later
 explicit dark selection is retained. New configurations default to emerald.
 Other existing theme IDs remain unchanged, but their palettes become
 the common AyoUP palettes. Migration preserves unrelated configuration.
+Theme names are synchronized from AyoUP in assets/ayo_theme_names.json.
 No other Ayo repository is modified by this change.
 
 Run the unittest suite and verify the seven themes on a real desktop.
