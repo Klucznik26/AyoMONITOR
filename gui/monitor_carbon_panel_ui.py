@@ -40,21 +40,23 @@ def create_carbon_background(panel):
     try:
         from PySide6.QtQuickWidgets import QQuickWidget
 
-        qsb = shutil.which("pyside6-qsb") or shutil.which("qsb")
-        if not qsb:
-            qsb = next((str(p) for p in (Path("/usr/lib64/qt6/bin/qsb"),
-                                        Path("/usr/lib/qt6/bin/qsb"))
-                        if p.is_file() and os.access(p, os.X_OK)), None)
-        if not qsb:
-            raise RuntimeError("pyside6-qsb / qsb not found")
-        temporary = tempfile.TemporaryDirectory(prefix="ayomonitor-carbon-")
-        shader = Path(temporary.name) / "carbon.frag.qsb"
-        subprocess.run(
-            [qsb, "--glsl", "300 es,330", "--hlsl", "50",
-             "--msl", "12", "-o", str(shader),
-             str(MATERIAL_ROOT / "carbon.frag")],
-            check=True, capture_output=True, text=True, timeout=30,
-        )
+        shader = MATERIAL_ROOT / "carbon.frag.qsb"
+        if not shader.is_file():
+            qsb = shutil.which("pyside6-qsb") or shutil.which("qsb")
+            if not qsb:
+                qsb = next((str(p) for p in (Path("/usr/lib64/qt6/bin/qsb"),
+                                            Path("/usr/lib/qt6/bin/qsb"))
+                            if p.is_file() and os.access(p, os.X_OK)), None)
+            if not qsb:
+                raise RuntimeError("pyside6-qsb / qsb not found")
+            temporary = tempfile.TemporaryDirectory(prefix="ayomonitor-carbon-")
+            shader = Path(temporary.name) / "carbon.frag.qsb"
+            subprocess.run(
+                [qsb, "--glsl", "300 es,330", "--hlsl", "50",
+                 "--msl", "12", "-o", str(shader),
+                 str(MATERIAL_ROOT / "carbon.frag")],
+                check=True, capture_output=True, text=True, timeout=30,
+            )
         view = QQuickWidget(panel)
         view.setObjectName("carbonBackground")
         view.setFocusPolicy(Qt.FocusPolicy.NoFocus)

@@ -1,5 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
 
+import os
 from pathlib import Path
 
 project_root = Path.cwd()
@@ -10,7 +11,12 @@ datas = [
     (str(project_root / "assets"), "assets"),
 ]
 
+packaged_shader = os.environ.get("AYOMONITOR_PACKAGED_SHADER")
+if packaged_shader:
+    datas.append((packaged_shader, "gui/qml"))
+
 hiddenimports = [
+    "PySide6.QtQuickWidgets",
     "dark",
     "light",
     "creative",

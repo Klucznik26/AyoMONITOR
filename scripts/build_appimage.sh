@@ -28,12 +28,37 @@ fi
 
 rm -rf "${APPDIR}" "${BUILD_DIR}" "${DIST_DIR}"
 
-"${PYINSTALLER}" --noconfirm "${ROOT_DIR}/AyoMonitor.spec"
+# Compile the titanium shader at build time, so the AppImage does not
+# need Qt development tools on the target machine.
+QSB=""
+for candidate in "${ROOT_DIR}/.venv/bin/pyside6-qsb" "${ROOT_DIR}/.venv/bin/qsb"; do
+    if [[ -x "${candidate}" ]]; then QSB="${candidate}"; break; fi
+done
+if [[ -z "${QSB}" ]]; then
+    QSB="$(command -v pyside6-qsb || command -v qsb || true)"
+fi
+if [[ -z "${QSB}" ]]; then
+    for candidate in /usr/lib64/qt6/bin/qsb /usr/lib/qt6/bin/qsb; do
+        if [[ -x "${candidate}" ]]; then QSB="${candidate}"; break; fi
+    done
+fi
+if [[ -z "${QSB}" ]]; then
+    echo "Missing Qt shader compiler (pyside6-qsb or qsb)." >&2
+    exit 1
+fi
+SHADER_DIR="$(mktemp -d)"
+trap 'rm -rf "${SHADER_DIR}"' EXIT
+"${QSB}" --glsl "300 es,330" --hlsl 50 --msl 12 \
+    -o "${SHADER_DIR}/carbon.frag.qsb" "${ROOT_DIR}/gui/qml/carbon.frag"
+cd "${ROOT_DIR}"
+AYOMONITOR_PACKAGED_SHADER="${SHADER_DIR}/carbon.frag.qsb" \
+    "${PYINSTALLER}" --noconfirm "${ROOT_DIR}/AyoMonitor.spec"
 
 mkdir -p "${APPDIR}/usr/bin"
 cp -a "${DIST_DIR}/AyoMONITOR/." "${APPDIR}/usr/bin/"
 cp "${ROOT_DIR}/dist-assets/ayomonitor.desktop" "${APPDIR}/AyoMONITOR.desktop"
-cp "${ROOT_DIR}/dist-assets/ayomonitor.svg" "${APPDIR}/ayomonitor.svg"
+cp "${ROOT_DIR}/assets/ayomonitor.png" "${APPDIR}/ayomonitor.png"
+ln -s ayomonitor.png "${APPDIR}/.DirIcon"
 
 cat > "${APPDIR}/AppRun" <<'EOF'
 #!/bin/sh

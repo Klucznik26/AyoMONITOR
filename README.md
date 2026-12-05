@@ -205,7 +205,7 @@ curl -L https://github.com/AppImage/AppImageKit/releases/download/continuous/app
   -o .build-tools/appimagetool-x86_64.AppImage
 chmod +x .build-tools/appimagetool-x86_64.AppImage
 ```
-3. Build the AppImage:
+3. Build the AppImage (requires `pyside6-qsb` or Qt 6 `qsb` at build time; the compiled shader is bundled):
 ```bash
 ./scripts/build_appimage.sh
 ```

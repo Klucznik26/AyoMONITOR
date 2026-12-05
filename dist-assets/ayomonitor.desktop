@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AyoMONITOR
+Comment=System hardware monitor
+Exec=AyoMONITOR
+Icon=ayomonitor
+Terminal=false
+Categories=System;Monitor;

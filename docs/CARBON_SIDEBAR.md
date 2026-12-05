@@ -12,10 +12,10 @@ AyoMONITOR logo and actions are retained. The other three icons reuse AyoUP
 SVGs. The silver orbit is scoped to the four sidebar buttons and only runs
 during hover.
 
-At startup the Qt Quick backend requires a compatible qsb / pyside6-qsb
-compiler in PATH or the usual Linux Qt 6 bin directory. The shader bundle
-is temporary and the source is packaged with gui/qml. If compilation or
-rendering fails, the original themed sidebar remains usable.
+Source runs compile the shader at startup with qsb / pyside6-qsb. The AppImage
+build precompiles and packages carbon.frag.qsb, so installed users need no
+shader compiler. If compilation or rendering fails at runtime, the original
+themed sidebar remains usable.
 Software/offscreen backends skip the shader. AYOMONITOR_CARBON=0 disables
 only the material background; AYOMONITOR_QTQUICK=0 disables Quick panels.
 The standalone texture lab disables the production shader before launch.
