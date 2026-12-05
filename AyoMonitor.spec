@@ -6,6 +6,8 @@ project_root = Path.cwd()
 
 datas = [
     (str(project_root / "i18n"), "i18n"),
+    (str(project_root / "gui" / "qml"), "gui/qml"),
+    (str(project_root / "assets"), "assets"),
 ]
 
 hiddenimports = [

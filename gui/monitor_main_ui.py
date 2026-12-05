@@ -83,6 +83,7 @@ class MainUI(QMainWindow):
 
     def apply_theme(self):
         self.setStyleSheet(ThemeSelectorLogic.get_stylesheet(self.controller.current_theme))
+        self.overview_ui.cpu_section.apply_theme(ThemeSelectorLogic.get_theme(self.controller.current_theme))
 
     def _queue_runtime_refresh(self, force=False):
         if not force and not self.isVisible():

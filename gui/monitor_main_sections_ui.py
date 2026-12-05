@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtCore import Qt
-from gui.monitor_gauge_widgets import GaugeWidget
+from gui.monitor_cpu_grid_ui import CpuGridUI
 
 
 class SystemInfoSection(QGroupBox):
@@ -43,98 +43,30 @@ class CpuSection(QGroupBox):
         super().__init__(strings.get("cpu", "CPU"))
         self.cpu_info = cpu_info
         layout = QVBoxLayout(self)
-        layout.setSpacing(1)
+        layout.setSpacing(4)
         self.lbl_cpu_info = QLabel()
+        self.lbl_cpu_info.setWordWrap(True)
         layout.addWidget(self.lbl_cpu_info)
-        self.cpu_panel = QWidget(self)
-        self.cpu_panel_layout = QVBoxLayout(self.cpu_panel)
-        self.cpu_panel_layout.setContentsMargins(0, 2, 0, 0)
-        self.cpu_panel_layout.setSpacing(4)
-        self.grid_layout = QGridLayout()
-        self.cpu_panel_layout.addLayout(self.grid_layout)
-        layout.addWidget(self.cpu_panel)
-        self.cpu_usage_bars = []
-        self.core_title_labels = []
-        logical_cores = int(self.cpu_info["logical_cores"] or 0)
-        physical_cores = int(self.cpu_info["physical_cores"] or 0) or logical_cores
-        threads_per_core = max(1, logical_cores // physical_cores) if physical_cores else 1
-        self._physical_cores = physical_cores
-        self._threads_per_core = threads_per_core
-        self._apply_grid_spacing()
-        core_frame_height = 134 if threads_per_core > 1 else 74
-        for core_index in range(physical_cores):
-            core_frame = QFrame(self.cpu_panel)
-            core_frame.setObjectName("cpuCoreFrame")
-            core_frame.setFixedHeight(core_frame_height)
-            core_frame.setStyleSheet(
-                "QFrame#cpuCoreFrame {"
-                "border: 1px solid rgba(255, 255, 255, 0.12);"
-                "border-radius: 8px;"
-                "background: rgba(255, 255, 255, 0.02);"
-                "}"
-            )
-            core_layout = QVBoxLayout(core_frame)
-            core_layout.setContentsMargins(3, 2, 3, 1)
-            core_layout.setSpacing(1)
-            core_title = QLabel(core_frame)
-            core_title.setAlignment(Qt.AlignCenter)
-            core_title.setProperty("secondary", True)
-            core_layout.addWidget(core_title)
-            self.core_title_labels.append({"core_index": core_index, "label": core_title})
-            for thread_index in range(threads_per_core):
-                logical_index = core_index * threads_per_core + thread_index
-                if logical_index >= logical_cores:
-                    continue
-                wrapper = QWidget(core_frame)
-                wrapper_layout = QHBoxLayout(wrapper)
-                wrapper_layout.setContentsMargins(0, 0, 0, 0)
-                wrapper_layout.setSpacing(3)
-                tag = QLabel(wrapper)
-                tag.setAlignment(Qt.AlignCenter)
-                tag.setProperty("secondary", True)
-                tag.setFixedWidth(20)
-                gauge = GaugeWidget(wrapper)
-                wrapper_layout.addWidget(tag, 0)
-                wrapper_layout.addWidget(gauge, 1)
-                core_layout.addWidget(wrapper)
-                self.cpu_usage_bars.append(
-                    {
-                        "logical_index": logical_index,
-                        "core_index": core_index,
-                        "thread_index": thread_index,
-                        "label": tag,
-                        "gauge": gauge,
-                    }
-                )
-            self.grid_layout.addWidget(core_frame, 0, core_index)
-        self.cpu_panel.setFixedHeight(core_frame_height + 10)
+        self.cpu_panel = CpuGridUI(cpu_info, strings, self)
+        layout.addWidget(self.cpu_panel, 1)
         self.update_texts(strings)
-
-    def _apply_grid_spacing(self):
-        physical_cores = max(1, int(self._physical_cores or 1))
-        spacing = max(1, 8 - max(0, physical_cores - 4))
-        self.grid_layout.setHorizontalSpacing(spacing)
-        self.grid_layout.setVerticalSpacing(6)
 
     def update_texts(self, strings):
         self.setTitle(strings.get("cpu", "CPU"))
+        physical = self.cpu_info.get("physical_cores") or "—"
         self.lbl_cpu_info.setText(
-            f"{self.cpu_info['name']} | {strings.get('cores', 'Rdzenie')}: "
-            f"{self.cpu_info['physical_cores']}/{self.cpu_info['logical_cores']}"
+            f"{self.cpu_info['name']} | {strings.get('cores', 'Cores')}: "
+            f"{physical}/{self.cpu_info['logical_cores']}"
         )
-        for item in self.core_title_labels:
-            item["label"].setText(f"{strings.get('core', 'Rdzeń')} {item['core_index'] + 1}")
-        for item in self.cpu_usage_bars:
-            item["label"].setText(f"T{item['thread_index'] + 1}")
-            item["gauge"].setToolTip(
-                f"{strings.get('core', 'Rdzeń')} {item['core_index'] + 1} / {strings.get('thread', 'Wątek')} {item['thread_index'] + 1}"
-            )
+        self.cpu_panel.update_texts(strings)
 
-    def update_stats(self, cpu_percents):
-        for item in self.cpu_usage_bars:
-            logical_index = item["logical_index"]
-            if logical_index < len(cpu_percents):
-                item["gauge"].setValue(int(cpu_percents[logical_index]))
+    def update_stats(self, cpu_percents, cpu_ids=None):
+        self.cpu_panel.update_stats(cpu_percents, cpu_ids)
+
+    def apply_theme(self, theme):
+        self.cpu_panel.apply_theme(theme)
+
+
 class MemorySection(QGroupBox):
     def __init__(self, strings):
         super().__init__(strings.get("ram_swap", "RAM / SWAP"))
